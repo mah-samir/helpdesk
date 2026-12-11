@@ -1,0 +1,165 @@
+{
+  "app": {
+    "name": "مكتب الدعم"
+  },
+  "nav": {
+    "queue": "قائمة التذاكر",
+    "myTickets": "تذاكري",
+    "newTicket": "تذكرة جديدة",
+    "dashboard": "لوحة المتابعة",
+    "team": "الفريق",
+    "settings": "الإعدادات",
+    "signOut": "تسجيل الخروج",
+    "menu": "القائمة",
+    "theme": "الوضع الفاتح أو الداكن"
+  },
+  "roles": {
+    "Admin": "مدير",
+    "Agent": "موظف دعم",
+    "Customer": "عميل"
+  },
+  "realtime": {
+    "live": "التحديثات المباشرة تعمل",
+    "offline": "جارٍ إعادة الاتصال…"
+  },
+  "auth": {
+    "signInTitle": "مرحبًا بعودتك",
+    "signInSubtitle": "سجّل الدخول إلى مكتب الدعم.",
+    "signIn": "تسجيل الدخول",
+    "noCompany": "جديد هنا؟",
+    "createCompany": "أنشئ شركتك",
+    "haveAccount": "لديك حساب بالفعل؟",
+    "registerTitle": "جهّز مكتب الدعم الخاص بك",
+    "registerSubtitle": "ستكون أنت المدير، ويمكنك دعوة فريقك بعد ذلك.",
+    "passwordHint": "8 أحرف على الأقل، تشمل حرفًا كبيرًا وحرفًا صغيرًا ورقمًا.",
+    "acceptTitle": "انضم إلى فريقك",
+    "acceptSubtitle": "اختر اسمك وكلمة مرور لإكمال إعداد حسابك.",
+    "joinTeam": "انضم إلى الفريق",
+    "inviteMissing": "رابط الدعوة غير مكتمل. اطلب من المدير إرساله مرة أخرى."
+  },
+  "portal": {
+    "supportFor": "الدعم الفني لـ",
+    "createAccount": "إنشاء حساب",
+    "notFound": "لم نعثر على بوابة الدعم هذه. تحقّق من العنوان."
+  },
+  "fields": {
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "companyName": "اسم الشركة",
+    "slug": "عنوان البوابة",
+    "fullName": "الاسم الكامل",
+    "subject": "الموضوع",
+    "description": "صف المشكلة",
+    "priority": "الأولوية",
+    "category": "التصنيف",
+    "tags": "الوسوم",
+    "status": "الحالة",
+    "sla": "الموعد النهائي",
+    "assignee": "المسؤول"
+  },
+  "status": {
+    "New": "جديدة",
+    "Open": "مفتوحة",
+    "Pending": "بانتظار العميل",
+    "Resolved": "تم الحل",
+    "Closed": "مغلقة"
+  },
+  "priority": {
+    "Urgent": "عاجلة",
+    "High": "عالية",
+    "Normal": "عادية",
+    "Low": "منخفضة"
+  },
+  "sla": {
+    "OnTrack": "في الموعد",
+    "AtRisk": "قريبة من الموعد",
+    "Breached": "متأخرة",
+    "Stopped": "متوقفة",
+    "due": "الموعد"
+  },
+  "common": {
+    "back": "رجوع",
+    "none": "بدون",
+    "save": "حفظ"
+  },
+  "tickets": {
+    "search": "ابحث بالموضوع أو #الرقم",
+    "clearFilters": "مسح الفلاتر",
+    "updatedColumn": "آخر تحديث",
+    "updated": "آخر تحديث",
+    "emptyQueue": "لا توجد تذاكر تطابق هذه الفلاتر.",
+    "noneYet": "لم تفتح أي تذكرة بعد.",
+    "notFound": "هذه التذكرة غير موجودة أو لا يمكنك رؤيتها.",
+    "submit": "إرسال التذكرة",
+    "tagsHint": "اضغط Enter بعد كل وسم. حتى 5 وسوم.",
+    "support": "الدعم",
+    "internalNote": "ملاحظة داخلية",
+    "replyPlaceholder": "اكتب ردًا…  (Ctrl+Enter للإرسال)",
+    "notePlaceholder": "الملاحظات الداخلية يراها فريقك فقط.",
+    "sendReply": "إرسال الرد",
+    "addNote": "إضافة ملاحظة",
+    "closedNotice": "هذه التذكرة مغلقة. افتح تذكرة جديدة إذا احتجت مساعدة أخرى.",
+    "assignToMe": "إسنادها لي",
+    "waitingForAgent": "بانتظار موظف دعم",
+    "deadlines": "المواعيد النهائية",
+    "firstResponse": "أول رد",
+    "resolution": "الحل",
+    "history": "السجل",
+    "assignee": {
+      "me": "تذاكري",
+      "unassigned": "غير مسندة"
+    }
+  },
+  "history": {
+    "system": "النظام",
+    "Created": "فتح {{actor}} التذكرة",
+    "Replied": "ردّ {{actor}}",
+    "NoteAdded": "أضاف {{actor}} ملاحظة داخلية",
+    "statusChanged": "غيّر {{actor}} الحالة من {{from}} إلى {{to}}",
+    "priorityChanged": "غيّر {{actor}} الأولوية من {{from}} إلى {{to}}",
+    "assigned": "أسند {{actor}} التذكرة إلى {{to}}",
+    "unassigned": "أزال {{actor}} المسؤول",
+    "slaChanged": "حالة الموعد النهائي الآن: {{to}}"
+  },
+  "notifications": {
+    "assigned": "أُسندت إليك التذكرة #{{number}}",
+    "sla_at_risk": "التذكرة #{{number}} قريبة من موعدها النهائي",
+    "sla_breached": "التذكرة #{{number}} تجاوزت موعدها النهائي"
+  },
+  "dashboard": {
+    "updated": "آخر تحديث",
+    "open": "التذاكر المفتوحة",
+    "atRisk": "قريبة من الموعد",
+    "breached": "تجاوزت الموعد",
+    "firstResponse": "متوسط وقت أول رد",
+    "minutes": "دقيقة",
+    "byStatus": "التذاكر حسب الحالة",
+    "breachRate": "{{rate}} من تذاكر آخر 30 يومًا تجاوزت موعدها.",
+    "perAgent": "التذاكر المفتوحة لكل موظف",
+    "noAgents": "لا يوجد موظفون بعد."
+  },
+  "team": {
+    "inviteEmail": "البريد الإلكتروني للموظف",
+    "invite": "إرسال دعوة",
+    "members": "أعضاء الفريق",
+    "invitations": "الدعوات",
+    "sent": "أُرسلت",
+    "accepted": "انضم",
+    "pending": "لم ينضم بعد",
+    "noInvitations": "لم تُرسل أي دعوات بعد.",
+    "invited": "أُرسلت الدعوة إلى {{email}}"
+  },
+  "settings": {
+    "slaTitle": "المواعيد النهائية حسب الأولوية",
+    "slaHelp": "مدى سرعة أول رد من فريقك وحل التذكرة. تُطبّق التغييرات على التذاكر الجديدة وعند تغيير أولوية تذكرة.",
+    "firstResponse": "أول رد",
+    "resolution": "الحل",
+    "categories": "التصنيفات",
+    "newCategory": "تصنيف جديد",
+    "addCategory": "إضافة تصنيف",
+    "saved": "تم الحفظ"
+  },
+  "errors": {
+    "network": "تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مرة أخرى."
+  }
+}

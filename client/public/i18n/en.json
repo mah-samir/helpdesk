@@ -1,0 +1,165 @@
+{
+  "app": {
+    "name": "Helpdesk"
+  },
+  "nav": {
+    "queue": "Ticket queue",
+    "myTickets": "My tickets",
+    "newTicket": "New ticket",
+    "dashboard": "Dashboard",
+    "team": "Team",
+    "settings": "Settings",
+    "signOut": "Sign out",
+    "menu": "Menu",
+    "theme": "Light or dark theme"
+  },
+  "roles": {
+    "Admin": "Admin",
+    "Agent": "Agent",
+    "Customer": "Customer"
+  },
+  "realtime": {
+    "live": "Live updates on",
+    "offline": "Reconnecting…"
+  },
+  "auth": {
+    "signInTitle": "Welcome back",
+    "signInSubtitle": "Sign in to your helpdesk.",
+    "signIn": "Sign in",
+    "noCompany": "New here?",
+    "createCompany": "Create your company",
+    "haveAccount": "Already have an account?",
+    "registerTitle": "Set up your helpdesk",
+    "registerSubtitle": "You'll be the admin. You can invite your team next.",
+    "passwordHint": "At least 8 characters with a capital letter, a small letter and a digit.",
+    "acceptTitle": "Join your team",
+    "acceptSubtitle": "Choose your name and a password to finish setting up your account.",
+    "joinTeam": "Join the team",
+    "inviteMissing": "This invitation link is incomplete. Ask your admin to send it again."
+  },
+  "portal": {
+    "supportFor": "Support for",
+    "createAccount": "Create account",
+    "notFound": "We couldn't find this support portal. Check the address."
+  },
+  "fields": {
+    "email": "Email",
+    "password": "Password",
+    "companyName": "Company name",
+    "slug": "Portal address",
+    "fullName": "Full name",
+    "subject": "Subject",
+    "description": "Describe the problem",
+    "priority": "Priority",
+    "category": "Category",
+    "tags": "Tags",
+    "status": "Status",
+    "sla": "Deadline",
+    "assignee": "Assignee"
+  },
+  "status": {
+    "New": "New",
+    "Open": "Open",
+    "Pending": "Waiting on customer",
+    "Resolved": "Resolved",
+    "Closed": "Closed"
+  },
+  "priority": {
+    "Urgent": "Urgent",
+    "High": "High",
+    "Normal": "Normal",
+    "Low": "Low"
+  },
+  "sla": {
+    "OnTrack": "On track",
+    "AtRisk": "At risk",
+    "Breached": "Breached",
+    "Stopped": "Stopped",
+    "due": "due"
+  },
+  "common": {
+    "back": "Back",
+    "none": "None",
+    "save": "Save"
+  },
+  "tickets": {
+    "search": "Search subject or #number",
+    "clearFilters": "Clear filters",
+    "updatedColumn": "Updated",
+    "updated": "Updated",
+    "emptyQueue": "No tickets match these filters.",
+    "noneYet": "You haven't opened any tickets yet.",
+    "notFound": "This ticket doesn't exist or you can't see it.",
+    "submit": "Send ticket",
+    "tagsHint": "Press Enter after each tag. Up to 5.",
+    "support": "Support",
+    "internalNote": "Internal note",
+    "replyPlaceholder": "Write a reply…  (Ctrl+Enter to send)",
+    "notePlaceholder": "Only your team sees internal notes.",
+    "sendReply": "Send reply",
+    "addNote": "Add note",
+    "closedNotice": "This ticket is closed. Open a new ticket if you need more help.",
+    "assignToMe": "Assign to me",
+    "waitingForAgent": "Waiting for an agent",
+    "deadlines": "Deadlines",
+    "firstResponse": "First response",
+    "resolution": "Resolution",
+    "history": "History",
+    "assignee": {
+      "me": "Mine",
+      "unassigned": "Unassigned"
+    }
+  },
+  "history": {
+    "system": "The system",
+    "Created": "{{actor}} opened the ticket",
+    "Replied": "{{actor}} replied",
+    "NoteAdded": "{{actor}} added an internal note",
+    "statusChanged": "{{actor}} changed the status from {{from}} to {{to}}",
+    "priorityChanged": "{{actor}} changed the priority from {{from}} to {{to}}",
+    "assigned": "{{actor}} assigned it to {{to}}",
+    "unassigned": "{{actor}} removed the assignee",
+    "slaChanged": "Deadline status is now {{to}}"
+  },
+  "notifications": {
+    "assigned": "Ticket #{{number}} was assigned to you",
+    "sla_at_risk": "Ticket #{{number}} is close to its deadline",
+    "sla_breached": "Ticket #{{number}} missed its deadline"
+  },
+  "dashboard": {
+    "updated": "Updated",
+    "open": "Open tickets",
+    "atRisk": "Close to deadline",
+    "breached": "Past deadline",
+    "firstResponse": "Average first response",
+    "minutes": "min",
+    "byStatus": "Tickets by status",
+    "breachRate": "{{rate}} of tickets in the last 30 days missed a deadline.",
+    "perAgent": "Open tickets per agent",
+    "noAgents": "No agents yet."
+  },
+  "team": {
+    "inviteEmail": "Agent's email address",
+    "invite": "Send invitation",
+    "members": "Team members",
+    "invitations": "Invitations",
+    "sent": "Sent",
+    "accepted": "Joined",
+    "pending": "Not joined yet",
+    "noInvitations": "No invitations sent yet.",
+    "invited": "Invitation sent to {{email}}"
+  },
+  "settings": {
+    "slaTitle": "Deadlines by priority",
+    "slaHelp": "How quickly your team should first reply to and resolve a ticket. Changes apply to new tickets and when a ticket's priority changes.",
+    "firstResponse": "First response",
+    "resolution": "Resolution",
+    "categories": "Categories",
+    "newCategory": "New category",
+    "addCategory": "Add category",
+    "saved": "Saved"
+  },
+  "errors": {
+    "network": "Can't reach the server. Check your connection and try again."
+  }
+}

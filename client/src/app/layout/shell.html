@@ -1,0 +1,57 @@
+<div class="min-h-screen flex bg-surface-50 dark:bg-surface-950">
+  <!-- Sidebar on wide screens -->
+  <aside class="hidden lg:flex w-60 shrink-0 flex-col border-e border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900">
+    <ng-container *ngTemplateOutlet="navigation" />
+  </aside>
+
+  <!-- Same menu in a drawer on small screens -->
+  <p-drawer [visible]="menuOpen()" (visibleChange)="menuOpen.set($event)" styleClass="w-64" [showCloseIcon]="false">
+    <ng-container *ngTemplateOutlet="navigation" />
+  </p-drawer>
+
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="h-14 flex items-center gap-2 px-4 border-b border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900">
+      <p-button icon="pi pi-bars" [text]="true" severity="secondary" class="lg:hidden" (onClick)="menuOpen.set(true)" [ariaLabel]="'nav.menu' | transloco" />
+      <span class="font-medium truncate">{{ auth.user()?.tenantName }}</span>
+      <span class="flex-1"></span>
+      <span
+        class="size-2 rounded-full"
+        [class]="realtime.connected() ? 'bg-green-500' : 'bg-surface-300'"
+        [pTooltip]="(realtime.connected() ? 'realtime.live' : 'realtime.offline') | transloco"
+        tooltipPosition="bottom"
+      ></span>
+      <hd-language-toggle />
+      <p-button [icon]="dark() ? 'pi pi-sun' : 'pi pi-moon'" [text]="true" severity="secondary" (onClick)="toggleDark()" [ariaLabel]="'nav.theme' | transloco" />
+      <p-avatar [label]="initials()" shape="circle" class="ms-1" />
+      <p-button icon="pi pi-sign-out" [text]="true" severity="secondary" (onClick)="logout()" [pTooltip]="'nav.signOut' | transloco" tooltipPosition="bottom" [ariaLabel]="'nav.signOut' | transloco" />
+    </header>
+
+    <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<ng-template #navigation>
+  <div class="h-14 flex items-center gap-2 px-5 text-lg font-semibold text-primary">
+    <i class="pi pi-inbox text-xl"></i> {{ 'app.name' | transloco }}
+  </div>
+  <nav class="flex flex-col gap-1 p-3">
+    @for (item of nav(); track item.link) {
+      <a
+        [routerLink]="item.link"
+        routerLinkActive="bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="menuOpen.set(false)"
+        class="flex items-center gap-3 rounded-lg px-3 py-2 text-surface-700 dark:text-surface-200 hover:bg-surface-100 dark:hover:bg-surface-800"
+      >
+        <i class="pi" [class]="item.icon"></i>
+        <span>{{ item.label | transloco }}</span>
+      </a>
+    }
+  </nav>
+  <div class="mt-auto p-4 text-sm text-surface-500">
+    <div class="font-medium text-surface-700 dark:text-surface-200 truncate">{{ auth.user()?.fullName }}</div>
+    <div>{{ 'roles.' + auth.user()?.role | transloco }}</div>
+  </div>
+</ng-template>
