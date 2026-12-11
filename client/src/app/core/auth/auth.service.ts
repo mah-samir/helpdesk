@@ -32,11 +32,22 @@ export class AuthService {
     return this.start('/api/auth/login', { email, password });
   }
 
-  registerCompany(body: { companyName: string; slug: string; fullName: string; email: string; password: string }) {
+  registerCompany(body: {
+    companyName: string;
+    slug: string;
+    fullName: string;
+    email: string;
+    password: string;
+  }) {
     return this.start('/api/auth/register-company', body);
   }
 
-  registerCustomer(body: { tenantSlug: string; fullName: string; email: string; password: string }) {
+  registerCustomer(body: {
+    tenantSlug: string;
+    fullName: string;
+    email: string;
+    password: string;
+  }) {
     return this.start('/api/auth/register-customer', body);
   }
 

@@ -11,11 +11,18 @@ describe('toProblem', () => {
   });
 
   it('falls back to a network error when there is no response body', () => {
-    expect(toProblem(new HttpErrorResponse({ status: 0 }))).toEqual({ status: 0, title: 'errors.network' });
+    expect(toProblem(new HttpErrorResponse({ status: 0 }))).toEqual({
+      status: 0,
+      title: 'errors.network',
+    });
   });
 
   it('finds the first message for a field', () => {
-    const problem = { status: 400, title: 'Invalid', errors: { subject: ['Required', 'Too short'] } };
+    const problem = {
+      status: 400,
+      title: 'Invalid',
+      errors: { subject: ['Required', 'Too short'] },
+    };
     expect(fieldError(problem, 'subject')).toBe('Required');
     expect(fieldError(problem, 'email')).toBeNull();
   });

@@ -1,5 +1,10 @@
 import { Injectable, effect, inject, signal } from '@angular/core';
-import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
+import {
+  HubConnection,
+  HubConnectionBuilder,
+  HubConnectionState,
+  LogLevel,
+} from '@microsoft/signalr';
 import { Subject } from 'rxjs';
 import { TicketMessage, TicketSummary, UserNotification } from '../api/models';
 import { AuthService } from '../auth/auth.service';
@@ -56,12 +61,16 @@ export class RealtimeService {
     connection.on('MessageAdded', (ticketId: string, message: TicketMessage) =>
       this.messageAdded$.next({ ticketId, message }),
     );
-    connection.on('Notification', (notification: UserNotification) => this.notification$.next(notification));
+    connection.on('Notification', (notification: UserNotification) =>
+      this.notification$.next(notification),
+    );
     connection.onreconnecting(() => this.connected.set(false));
     connection.onreconnected(() => {
       this.connected.set(true);
       // Groups don't survive a reconnect, so rejoin the tickets that are open.
-      this.joinedTickets.forEach((id) => void connection.invoke('JoinTicket', id).catch(() => undefined));
+      this.joinedTickets.forEach(
+        (id) => void connection.invoke('JoinTicket', id).catch(() => undefined),
+      );
     });
     connection.onclose(() => this.connected.set(false));
 
@@ -69,7 +78,9 @@ export class RealtimeService {
     try {
       await connection.start();
       this.connected.set(true);
-      this.joinedTickets.forEach((id) => void connection.invoke('JoinTicket', id).catch(() => undefined));
+      this.joinedTickets.forEach(
+        (id) => void connection.invoke('JoinTicket', id).catch(() => undefined),
+      );
     } catch {
       this.connected.set(false);
     }

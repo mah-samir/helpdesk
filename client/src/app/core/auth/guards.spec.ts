@@ -1,7 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  Router,
+  RouterStateSnapshot,
+  UrlTree,
+  provideRouter,
+} from '@angular/router';
 import { Role } from '../api/models';
 import { session } from '../../../testing/fakes';
 import { AuthService } from './auth.service';
@@ -24,7 +30,9 @@ describe('route guards', () => {
     const result = TestBed.runInInjectionContext(() =>
       guard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
     );
-    return result instanceof UrlTree ? TestBed.inject(Router).serializeUrl(result) : (result as true);
+    return result instanceof UrlTree
+      ? TestBed.inject(Router).serializeUrl(result)
+      : (result as true);
   }
 
   it('sends signed-out visitors to the sign-in page', () => {

@@ -4,7 +4,12 @@ import { catchError, switchMap, throwError } from 'rxjs';
 import { LanguageService } from '../i18n/language.service';
 import { AuthService } from './auth.service';
 
-const AUTH_ENDPOINTS = ['/api/auth/login', '/api/auth/refresh', '/api/auth/register', '/api/auth/accept-invitation'];
+const AUTH_ENDPOINTS = [
+  '/api/auth/login',
+  '/api/auth/refresh',
+  '/api/auth/register',
+  '/api/auth/accept-invitation',
+];
 
 /**
  * Adds the access token and the user's language to API calls. When the API answers 401 because
@@ -30,7 +35,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(withHeaders(req, auth.accessToken())).pipe(
     catchError((error: unknown) => {
-      if (!(error instanceof HttpErrorResponse) || error.status !== 401 || isAuthCall || !auth.isSignedIn()) {
+      if (
+        !(error instanceof HttpErrorResponse) ||
+        error.status !== 401 ||
+        isAuthCall ||
+        !auth.isSignedIn()
+      ) {
         return throwError(() => error);
       }
 

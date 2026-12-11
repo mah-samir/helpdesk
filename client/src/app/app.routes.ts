@@ -1,7 +1,13 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 import { AuthService } from './core/auth/auth.service';
-import { adminGuard, customerGuard, signedInGuard, signedOutGuard, staffGuard } from './core/auth/guards';
+import {
+  adminGuard,
+  customerGuard,
+  signedInGuard,
+  signedOutGuard,
+  staffGuard,
+} from './core/auth/guards';
 
 export const routes: Routes = [
   {
@@ -18,20 +24,27 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./layout/public-layout').then((m) => m.PublicLayout),
     children: [
-      { path: 'login', canActivate: [signedOutGuard], loadComponent: () => import('./features/auth/login').then((m) => m.LoginPage) },
+      {
+        path: 'login',
+        canActivate: [signedOutGuard],
+        loadComponent: () => import('./features/auth/login').then((m) => m.LoginPage),
+      },
       {
         path: 'register',
         canActivate: [signedOutGuard],
-        loadComponent: () => import('./features/auth/register-company').then((m) => m.RegisterCompanyPage),
+        loadComponent: () =>
+          import('./features/auth/register-company').then((m) => m.RegisterCompanyPage),
       },
       {
         path: 'accept-invite',
-        loadComponent: () => import('./features/auth/accept-invite').then((m) => m.AcceptInvitePage),
+        loadComponent: () =>
+          import('./features/auth/accept-invite').then((m) => m.AcceptInvitePage),
       },
       {
         path: 'portal/:slug',
         canActivate: [signedOutGuard],
-        loadComponent: () => import('./features/portal/portal-entry').then((m) => m.PortalEntryPage),
+        loadComponent: () =>
+          import('./features/portal/portal-entry').then((m) => m.PortalEntryPage),
       },
     ],
   },
@@ -45,7 +58,8 @@ export const routes: Routes = [
       {
         path: 'tickets',
         canActivate: [staffGuard],
-        loadComponent: () => import('./features/tickets/ticket-queue').then((m) => m.TicketQueuePage),
+        loadComponent: () =>
+          import('./features/tickets/ticket-queue').then((m) => m.TicketQueuePage),
       },
       {
         path: 'my-tickets',
@@ -58,7 +72,8 @@ export const routes: Routes = [
       },
       {
         path: 'tickets/:id',
-        loadComponent: () => import('./features/tickets/ticket-detail').then((m) => m.TicketDetailPage),
+        loadComponent: () =>
+          import('./features/tickets/ticket-detail').then((m) => m.TicketDetailPage),
       },
       {
         path: 'dashboard',
