@@ -1,0 +1,58 @@
+# Runs the whole app locally: docker compose up --build
+#   Web app:  http://localhost:8080
+#   API docs: http://localhost:8080/scalar  (Development only)
+#   Mailpit:  http://localhost:8025  (every email the app sends lands here)
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:-Your_strong_password123}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"   # web UI
+      - "1025:1025"   # SMTP
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Helpdesk.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: Server=sqlserver,1433;Database=Helpdesk;User Id=sa;Password=${SA_PASSWORD:-Your_strong_password123};TrustServerCertificate=True
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:-local-docker-signing-key-change-me-0123456789}
+      Email__Host: mailpit
+      Email__Port: 1025
+      App__ClientUrl: http://localhost:8080
+      # The browser talks to nginx over plain http on localhost.
+      Auth__SecureCookies: "false"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    ports:
+      - "5080:8080"
+
+  web:
+    build:
+      context: client
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  sqldata:
