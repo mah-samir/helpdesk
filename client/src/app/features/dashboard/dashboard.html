@@ -1,14 +1,16 @@
 <div class="flex items-center justify-between mb-4">
   <h1 class="text-2xl font-semibold">{{ 'nav.dashboard' | transloco }}</h1>
   @if (data.value(); as d) {
-    <span class="text-sm text-surface-500">{{ 'dashboard.updated' | transloco }} {{ d.generatedAt | relativeTime }}</span>
+    <span class="text-sm text-surface-500"
+      >{{ 'dashboard.updated' | transloco }} {{ d.generatedAt | relativeTime }}</span
+    >
   }
 </div>
 
 @if (!data.hasValue()) {
   <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
     @for (i of [1, 2, 3, 4]; track i) {
-      <p-skeleton height="6rem" />
+      <div class="skeleton h-24"></div>
     }
   </div>
 } @else {
@@ -21,7 +23,9 @@
     </a>
     <div class="card">
       <div class="text-sm text-surface-500">{{ 'dashboard.atRisk' | transloco }}</div>
-      <div class="text-3xl font-semibold mt-1 text-amber-600 dark:text-amber-400">{{ d.atRisk }}</div>
+      <div class="text-3xl font-semibold mt-1 text-amber-600 dark:text-amber-400">
+        {{ d.atRisk }}
+      </div>
     </div>
     <div class="card">
       <div class="text-sm text-surface-500">{{ 'dashboard.breached' | transloco }}</div>
@@ -31,7 +35,10 @@
       <div class="text-sm text-surface-500">{{ 'dashboard.firstResponse' | transloco }}</div>
       <div class="text-3xl font-semibold mt-1">
         @if (d.averageFirstResponseMinutes !== null) {
-          {{ d.averageFirstResponseMinutes | number: '1.0-0' }} <span class="text-base font-normal text-surface-500">{{ 'dashboard.minutes' | transloco }}</span>
+          {{ d.averageFirstResponseMinutes | number: '1.0-0' }}
+          <span class="text-base font-normal text-surface-500">{{
+            'dashboard.minutes' | transloco
+          }}</span>
         } @else {
           —
         }
@@ -74,7 +81,10 @@
               <span class="font-medium">{{ a.openTickets }}</span>
             </div>
             <div class="h-2 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden">
-              <div class="h-full bg-primary rounded-full" [style.width]="share(a.openTickets, busiestAgent())"></div>
+              <div
+                class="h-full bg-primary rounded-full"
+                [style.width]="share(a.openTickets, busiestAgent())"
+              ></div>
             </div>
           </li>
         }

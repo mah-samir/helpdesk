@@ -2,20 +2,18 @@ import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@ang
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { MessageService } from 'primeng/api';
-import { Button } from 'primeng/button';
-import { InputNumber } from 'primeng/inputnumber';
-import { InputText } from 'primeng/inputtext';
 import { HelpdeskApi } from '../../core/api/helpdesk-api';
 import { ApiProblem, SlaPolicy } from '../../core/api/models';
 import { toProblem } from '../../core/api/problem';
+import { Notifier } from '../../core/ui/notifier';
+import { BUTTONS, FORM_FIELD } from '../../shared/material';
 import { ProblemMessage } from '../../shared/problem-message';
 import { PriorityTag } from '../../shared/ticket-badges';
 
 /** Company settings: ticket categories and the response and resolution targets per priority. */
 @Component({
   selector: 'hd-settings',
-  imports: [FormsModule, TranslocoPipe, Button, InputNumber, InputText, PriorityTag, ProblemMessage],
+  imports: [FormsModule, TranslocoPipe, FORM_FIELD, BUTTONS, PriorityTag, ProblemMessage],
   template: `
     <h1 class="text-2xl font-semibold mb-4">{{ 'nav.settings' | transloco }}</h1>
 
@@ -31,12 +29,37 @@ import { PriorityTag } from '../../shared/ticket-badges';
           <span class="text-surface-500">{{ 'settings.resolution' | transloco }}</span>
           @for (p of policies(); track p.priority; let i = $index) {
             <hd-priority-tag [priority]="p.priority" />
-            <p-inputnumber [ngModel]="p.firstResponseMinutes" (ngModelChange)="edit(i, 'firstResponseMinutes', $event)" [min]="1" [suffix]="' ' + ('dashboard.minutes' | transloco)" inputStyleClass="w-full" />
-            <p-inputnumber [ngModel]="p.resolutionMinutes" (ngModelChange)="edit(i, 'resolutionMinutes', $event)" [min]="1" [suffix]="' ' + ('dashboard.minutes' | transloco)" inputStyleClass="w-full" />
+            @for (field of targetFields; track field) {
+              <mat-form-field>
+                <input
+                  matInput
+                  type="number"
+                  min="1"
+                  [name]="p.priority + field"
+                  [ngModel]="p[field]"
+                  (ngModelChange)="edit(i, field, $event)"
+                  [attr.aria-label]="
+                    ('priority.' + p.priority | transloco) +
+                    ' · ' +
+                    (field === 'firstResponseMinutes'
+                      ? 'settings.firstResponse'
+                      : ('settings.resolution' | transloco))
+                  "
+                />
+                <span matTextSuffix>{{ 'dashboard.minutes' | transloco }}</span>
+              </mat-form-field>
+            }
           }
         </div>
         <div class="flex justify-end mt-4">
-          <p-button [label]="'common.save' | transloco" icon="pi pi-check" [loading]="savingSla()" (onClick)="saveSla()" />
+          <button matButton="filled" type="button" [disabled]="savingSla()" (click)="saveSla()">
+            @if (savingSla()) {
+              <mat-progress-spinner mode="indeterminate" diameter="18" />
+            } @else {
+              <mat-icon>check</mat-icon>
+            }
+            {{ 'common.save' | transloco }}
+          </button>
         </div>
       </section>
 
@@ -44,12 +67,30 @@ import { PriorityTag } from '../../shared/ticket-badges';
         <h2 class="font-semibold mb-3">{{ 'settings.categories' | transloco }}</h2>
         <ul class="flex flex-col gap-1 mb-4">
           @for (c of categories.value(); track c.id) {
-            <li class="flex items-center gap-2 rounded px-2 py-1.5 bg-surface-50 dark:bg-surface-800"><i class="pi pi-tag text-surface-400"></i> {{ c.name }}</li>
+            <li
+              class="flex items-center gap-2 rounded px-2 py-1.5 bg-surface-50 dark:bg-surface-800"
+            >
+              <mat-icon class="!size-4 !text-base text-surface-400" aria-hidden="true"
+                >sell</mat-icon
+              >
+              {{ c.name }}
+            </li>
           }
         </ul>
-        <form class="flex gap-2" (ngSubmit)="addCategory()">
-          <input pInputText name="category" class="flex-1" [(ngModel)]="newCategory" [placeholder]="'settings.newCategory' | transloco" />
-          <p-button type="submit" icon="pi pi-plus" [disabled]="!newCategory.trim()" [ariaLabel]="'settings.addCategory' | transloco" />
+        <form class="flex items-start gap-2" (ngSubmit)="addCategory()">
+          <mat-form-field class="flex-1">
+            <mat-label>{{ 'settings.newCategory' | transloco }}</mat-label>
+            <input matInput name="category" [(ngModel)]="newCategory" />
+          </mat-form-field>
+          <button
+            matIconButton
+            type="submit"
+            class="mt-1"
+            [disabled]="!newCategory.trim()"
+            [attr.aria-label]="'settings.addCategory' | transloco"
+          >
+            <mat-icon>add</mat-icon>
+          </button>
         </form>
       </section>
     </div>
@@ -58,7 +99,7 @@ import { PriorityTag } from '../../shared/ticket-badges';
 })
 export class SettingsPage {
   private readonly api = inject(HelpdeskApi);
-  private readonly messages = inject(MessageService);
+  private readonly notifier = inject(Notifier);
   private readonly transloco = inject(TranslocoService);
 
   protected readonly categories = rxResource({ stream: () => this.api.categories() });
@@ -68,14 +109,21 @@ export class SettingsPage {
   protected readonly policies = signal<SlaPolicy[]>([]);
   protected readonly savingSla = signal(false);
   protected readonly slaProblem = signal<ApiProblem | null>(null);
+  protected readonly targetFields = ['firstResponseMinutes', 'resolutionMinutes'] as const;
   protected newCategory = '';
 
   constructor() {
     effect(() => this.policies.set(structuredClone(this.savedPolicies.value() ?? [])));
   }
 
-  protected edit(index: number, field: 'firstResponseMinutes' | 'resolutionMinutes', value: number) {
-    this.policies.update((list) => list.map((p, i) => (i === index ? { ...p, [field]: value } : p)));
+  protected edit(
+    index: number,
+    field: 'firstResponseMinutes' | 'resolutionMinutes',
+    value: number,
+  ) {
+    this.policies.update((list) =>
+      list.map((p, i) => (i === index ? { ...p, [field]: value } : p)),
+    );
   }
 
   protected saveSla() {
@@ -85,7 +133,7 @@ export class SettingsPage {
       next: () => {
         this.savingSla.set(false);
         this.savedPolicies.reload();
-        this.messages.add({ severity: 'success', summary: this.transloco.translate('settings.saved') });
+        this.notifier.show(this.transloco.translate('settings.saved'), 'success');
       },
       error: (error: unknown) => {
         this.savingSla.set(false);
@@ -102,7 +150,7 @@ export class SettingsPage {
         this.newCategory = '';
         this.categories.reload();
       },
-      error: (error: unknown) => this.messages.add({ severity: 'error', summary: toProblem(error).title }),
+      error: (error: unknown) => this.notifier.show(toProblem(error).title, 'error'),
     });
   }
 }

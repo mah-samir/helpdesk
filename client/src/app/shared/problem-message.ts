@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Message } from 'primeng/message';
 import { ApiProblem } from '../core/api/models';
 
 /** A banner for an API error that isn't about one field (wrong password, conflict, network). */
 @Component({
   selector: 'hd-problem-message',
-  imports: [Message, TranslocoPipe],
+  imports: [TranslocoPipe],
   template: `@if (text(); as text) {
-    <p-message severity="error">{{ text.startsWith('errors.') ? (text | transloco) : text }}</p-message>
+    <div class="alert-error" role="alert">
+      {{ text.startsWith('errors.') ? (text | transloco) : text }}
+    </div>
   }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

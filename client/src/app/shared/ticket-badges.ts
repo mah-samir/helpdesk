@@ -1,56 +1,56 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Tag } from 'primeng/tag';
+import { MatIcon } from '@angular/material/icon';
 import { SlaState, TicketPriority, TicketStatus } from '../core/api/models';
 import { RelativeTimePipe } from './relative-time.pipe';
 
-type Severity = 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast';
-
-const STATUS_SEVERITY: Record<TicketStatus, Severity> = {
-  New: 'info',
-  Open: 'warn',
-  Pending: 'secondary',
-  Resolved: 'success',
-  Closed: 'contrast',
+const STATUS_COLORS: Record<TicketStatus, string> = {
+  New: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200',
+  Open: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200',
+  Pending: 'bg-surface-200 text-surface-700 dark:bg-surface-800 dark:text-surface-200',
+  Resolved: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+  Closed: 'bg-surface-700 text-surface-0 dark:bg-surface-200 dark:text-surface-900',
 };
 
-const PRIORITY_SEVERITY: Record<TicketPriority, Severity> = {
-  Urgent: 'danger',
-  High: 'warn',
-  Normal: 'info',
-  Low: 'secondary',
+const PRIORITY_COLORS: Record<TicketPriority, string> = {
+  Urgent: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200',
+  High: 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200',
+  Normal: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200',
+  Low: 'bg-surface-200 text-surface-700 dark:bg-surface-800 dark:text-surface-200',
 };
 
 @Component({
   selector: 'hd-status-tag',
-  imports: [Tag, TranslocoPipe],
-  template: `<p-tag [value]="'status.' + status() | transloco" [severity]="severity()" />`,
+  imports: [TranslocoPipe],
+  template: `<span class="badge" [class]="color()">{{ 'status.' + status() | transloco }}</span>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusTag {
   readonly status = input.required<TicketStatus>();
-  protected readonly severity = computed(() => STATUS_SEVERITY[this.status()]);
+  protected readonly color = computed(() => STATUS_COLORS[this.status()]);
 }
 
 @Component({
   selector: 'hd-priority-tag',
-  imports: [Tag, TranslocoPipe],
-  template: `<p-tag [value]="'priority.' + priority() | transloco" [severity]="severity()" [rounded]="true" />`,
+  imports: [TranslocoPipe],
+  template: `<span class="badge rounded-full" [class]="color()">{{
+    'priority.' + priority() | transloco
+  }}</span>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PriorityTag {
   readonly priority = input.required<TicketPriority>();
-  protected readonly severity = computed(() => PRIORITY_SEVERITY[this.priority()]);
+  protected readonly color = computed(() => PRIORITY_COLORS[this.priority()]);
 }
 
 /** Shows where a ticket stands against its deadline, e.g. a red "Breached" or "due in 20 minutes". */
 @Component({
   selector: 'hd-sla-badge',
-  imports: [TranslocoPipe, RelativeTimePipe],
+  imports: [TranslocoPipe, RelativeTimePipe, MatIcon],
   template: `
     @if (state() !== 'Stopped') {
       <span class="inline-flex items-center gap-1.5 text-sm whitespace-nowrap" [class]="color()">
-        <i class="pi" [class]="icon()"></i>
+        <mat-icon class="!size-[18px] !text-[18px]">{{ icon() }}</mat-icon>
         @if (state() === 'Breached') {
           {{ 'sla.Breached' | transloco }}
         } @else if (dueAt()) {
@@ -79,6 +79,6 @@ export class SlaBadge {
   });
 
   protected readonly icon = computed(() =>
-    this.state() === 'Breached' ? 'pi-exclamation-circle' : this.state() === 'AtRisk' ? 'pi-clock' : 'pi-check-circle',
+    this.state() === 'Breached' ? 'error' : this.state() === 'AtRisk' ? 'schedule' : 'check_circle',
   );
 }

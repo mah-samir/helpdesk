@@ -1,24 +1,30 @@
 <a [routerLink]="backLink()" class="link text-sm inline-flex items-center gap-1 mb-3">
-  <i class="pi pi-arrow-left rtl:rotate-180"></i> {{ 'common.back' | transloco }}
+  <mat-icon class="flip-rtl !size-4 !text-base" aria-hidden="true">arrow_back</mat-icon>
+  {{ 'common.back' | transloco }}
 </a>
 
 @if (ticket.error()) {
-  <p-message severity="error">{{ 'tickets.notFound' | transloco }}</p-message>
+  <div class="alert-error" role="alert">{{ 'tickets.notFound' | transloco }}</div>
 } @else if (!ticket.hasValue()) {
-  <p-skeleton height="2rem" width="60%" styleClass="mb-4" />
-  <p-skeleton height="12rem" />
+  <div class="skeleton h-8 w-3/5 mb-4"></div>
+  <div class="skeleton h-48"></div>
 } @else {
   @let details = ticket.value()!;
   @let t = details.summary;
 
   <div class="flex flex-wrap items-start gap-3 mb-5">
     <div class="flex-1 min-w-0">
-      <div class="text-surface-500 text-sm">#{{ t.number }} · {{ t.requesterName }} · {{ t.createdAt | relativeTime }}</div>
+      <div class="text-surface-500 text-sm">
+        #{{ t.number }} · {{ t.requesterName }} · {{ t.createdAt | relativeTime }}
+      </div>
       <h1 class="text-2xl font-semibold break-words">{{ t.subject }}</h1>
       @if (t.tags.length) {
         <div class="flex flex-wrap gap-1 mt-2">
           @for (tag of t.tags; track tag) {
-            <span class="text-xs rounded-full px-2 py-0.5 bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-300">{{ tag }}</span>
+            <span
+              class="text-xs rounded-full px-2 py-0.5 bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-300"
+              >{{ tag }}</span
+            >
           }
         </div>
       }
@@ -33,7 +39,9 @@
     <!-- Conversation -->
     <section class="flex flex-col gap-3">
       <article class="card">
-        <div class="text-sm text-surface-500 mb-2">{{ t.requesterName }} · {{ t.createdAt | relativeTime }}</div>
+        <div class="text-sm text-surface-500 mb-2">
+          {{ t.requesterName }} · {{ t.createdAt | relativeTime }}
+        </div>
         <p class="whitespace-pre-wrap break-words">{{ details.description }}</p>
       </article>
 
@@ -47,12 +55,20 @@
           [class.!border-s-amber-400]="m.isInternal"
         >
           <div class="flex items-center gap-2 text-sm text-surface-500 mb-2">
-            <span class="font-medium text-surface-700 dark:text-surface-200">{{ m.authorName }}</span>
+            <span class="font-medium text-surface-700 dark:text-surface-200">{{
+              m.authorName
+            }}</span>
             @if (m.authorIsStaff) {
-              <span class="text-xs rounded px-1.5 bg-primary-100 text-primary-700 dark:bg-primary-900 dark:text-primary-200">{{ 'tickets.support' | transloco }}</span>
+              <span
+                class="text-xs rounded px-1.5 bg-primary-100 text-primary-700 dark:bg-primary-900 dark:text-primary-200"
+                >{{ 'tickets.support' | transloco }}</span
+              >
             }
             @if (m.isInternal) {
-              <span class="text-xs rounded px-1.5 bg-amber-200 text-amber-900"><i class="pi pi-lock text-[10px]"></i> {{ 'tickets.internalNote' | transloco }}</span>
+              <span class="text-xs rounded px-1.5 bg-amber-200 text-amber-900"
+                ><mat-icon class="!size-3 !text-xs align-middle" aria-hidden="true">lock</mat-icon>
+                {{ 'tickets.internalNote' | transloco }}</span
+              >
             }
             <span class="ms-auto">{{ m.createdAt | relativeTime }}</span>
           </div>
@@ -61,35 +77,47 @@
       }
 
       @if (isClosed()) {
-        <p-message severity="secondary">{{ 'tickets.closedNotice' | transloco }}</p-message>
+        <div class="alert-info">{{ 'tickets.closedNotice' | transloco }}</div>
       } @else {
-        <div class="card flex flex-col gap-3" [class.!bg-amber-50]="internal()" [class.dark:!bg-amber-950/30]="internal()">
-          <textarea
-            pTextarea
-            rows="4"
-            [autoResize]="true"
-            class="w-full"
-            [placeholder]="(internal() ? 'tickets.notePlaceholder' : 'tickets.replyPlaceholder') | transloco"
-            [ngModel]="replyBody()"
-            (ngModelChange)="replyBody.set($event)"
-            (keydown.control.enter)="send()"
-          ></textarea>
+        <div
+          class="card flex flex-col gap-3"
+          [class.!bg-amber-50]="internal()"
+          [class.dark:!bg-amber-950/30]="internal()"
+        >
+          <mat-form-field>
+            <mat-label>{{
+              (internal() ? 'tickets.notePlaceholder' : 'tickets.replyPlaceholder') | transloco
+            }}</mat-label>
+            <textarea
+              matInput
+              cdkTextareaAutosize
+              cdkAutosizeMinRows="4"
+              [ngModel]="replyBody()"
+              (ngModelChange)="replyBody.set($event)"
+              (keydown.control.enter)="send()"
+            ></textarea>
+          </mat-form-field>
           <div class="flex items-center gap-3">
             @if (auth.isStaff()) {
-              <label class="flex items-center gap-2 text-sm cursor-pointer">
-                <p-toggleswitch [ngModel]="internal()" (ngModelChange)="internal.set($event)" />
+              <mat-slide-toggle [checked]="internal()" (change)="internal.set($event.checked)">
                 {{ 'tickets.internalNote' | transloco }}
-              </label>
+              </mat-slide-toggle>
             }
             <span class="flex-1"></span>
-            <p-button
-              [label]="(internal() ? 'tickets.addNote' : 'tickets.sendReply') | transloco"
-              icon="pi pi-send"
-              [loading]="sending()"
-              [disabled]="!replyBody().trim()"
-              [severity]="internal() ? 'warn' : 'primary'"
-              (onClick)="send()"
-            />
+            <button
+              matButton="filled"
+              type="button"
+              [class.note-button]="internal()"
+              [disabled]="sending() || !replyBody().trim()"
+              (click)="send()"
+            >
+              @if (sending()) {
+                <mat-progress-spinner mode="indeterminate" diameter="18" />
+              } @else {
+                <mat-icon class="flip-rtl">{{ internal() ? 'lock' : 'send' }}</mat-icon>
+              }
+              {{ (internal() ? 'tickets.addNote' : 'tickets.sendReply') | transloco }}
+            </button>
           </div>
         </div>
       }
@@ -99,53 +127,62 @@
     <aside class="flex flex-col gap-4">
       <div class="card flex flex-col gap-4">
         @if (auth.isStaff()) {
-          <label class="field">
-            <span>{{ 'fields.status' | transloco }}</span>
-            <p-select
-              [options]="[t.status].concat(details.nextStatuses)"
-              [ngModel]="t.status"
-              (ngModelChange)="changeStatus($event)"
+          <mat-form-field>
+            <mat-label>{{ 'fields.status' | transloco }}</mat-label>
+            <mat-select
+              [value]="t.status"
+              (valueChange)="changeStatus($event)"
               [disabled]="saving() || details.nextStatuses.length === 0"
-              styleClass="w-full"
             >
-              <ng-template #selectedItem let-v>{{ 'status.' + v | transloco }}</ng-template>
-              <ng-template #item let-v>{{ 'status.' + v | transloco }}</ng-template>
-            </p-select>
-          </label>
-          <label class="field">
-            <span>{{ 'fields.priority' | transloco }}</span>
-            <p-select [options]="priorities" [ngModel]="t.priority" (ngModelChange)="changePriority($event)" [disabled]="saving() || isClosed()" styleClass="w-full">
-              <ng-template #selectedItem let-v>{{ 'priority.' + v | transloco }}</ng-template>
-              <ng-template #item let-v>{{ 'priority.' + v | transloco }}</ng-template>
-            </p-select>
-          </label>
-          <div class="field">
-            <span>{{ 'fields.assignee' | transloco }}</span>
-            <p-select
-              [options]="staffMembers()"
-              optionLabel="fullName"
-              optionValue="id"
-              [ngModel]="t.assigneeId"
-              (ngModelChange)="assign($event)"
-              [showClear]="true"
-              [placeholder]="'tickets.assignee.unassigned' | transloco"
+              @for (v of [t.status].concat(details.nextStatuses); track v) {
+                <mat-option [value]="v">{{ 'status.' + v | transloco }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'fields.priority' | transloco }}</mat-label>
+            <mat-select
+              [value]="t.priority"
+              (valueChange)="changePriority($event)"
               [disabled]="saving() || isClosed()"
-              styleClass="w-full"
-            />
+            >
+              @for (v of priorities; track v) {
+                <mat-option [value]="v">{{ 'priority.' + v | transloco }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <div>
+            <mat-form-field>
+              <mat-label>{{ 'fields.assignee' | transloco }}</mat-label>
+              <mat-select
+                [value]="t.assigneeId"
+                (valueChange)="assign($event)"
+                [disabled]="saving() || isClosed()"
+              >
+                <mat-option [value]="null">{{
+                  'tickets.assignee.unassigned' | transloco
+                }}</mat-option>
+                @for (member of staffMembers(); track member.id) {
+                  <mat-option [value]="member.id">{{ member.fullName }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
             @if (t.assigneeId !== auth.user()?.id && !isClosed()) {
-              <p-button [label]="'tickets.assignToMe' | transloco" [text]="true" size="small" (onClick)="assignToMe()" styleClass="!px-0" />
+              <button matButton type="button" class="!px-1" (click)="assignToMe()">
+                {{ 'tickets.assignToMe' | transloco }}
+              </button>
             }
           </div>
         } @else {
-          <div class="field">
-            <span>{{ 'fields.assignee' | transloco }}</span>
+          <div class="flex flex-col gap-1">
+            <span class="text-sm text-surface-500">{{ 'fields.assignee' | transloco }}</span>
             <span>{{ t.assigneeName ?? ('tickets.waitingForAgent' | transloco) }}</span>
           </div>
         }
 
         @if (t.categoryName) {
-          <div class="field">
-            <span>{{ 'fields.category' | transloco }}</span>
+          <div class="flex flex-col gap-1">
+            <span class="text-sm text-surface-500">{{ 'fields.category' | transloco }}</span>
             <span>{{ t.categoryName }}</span>
           </div>
         }
@@ -159,7 +196,10 @@
             <dt class="text-surface-500">{{ 'tickets.firstResponse' | transloco }}</dt>
             <dd>
               @if (details.firstRespondedAt) {
-                <i class="pi pi-check text-green-600 text-xs"></i> {{ details.firstRespondedAt | relativeTime }}
+                <mat-icon class="!size-4 !text-base align-middle text-green-600" aria-hidden="true"
+                  >check</mat-icon
+                >
+                {{ details.firstRespondedAt | relativeTime }}
               } @else {
                 {{ details.firstResponseDueAt | relativeTime }}
               }
@@ -167,7 +207,10 @@
             <dt class="text-surface-500">{{ 'tickets.resolution' | transloco }}</dt>
             <dd>
               @if (details.resolvedAt) {
-                <i class="pi pi-check text-green-600 text-xs"></i> {{ details.resolvedAt | relativeTime }}
+                <mat-icon class="!size-4 !text-base align-middle text-green-600" aria-hidden="true"
+                  >check</mat-icon
+                >
+                {{ details.resolvedAt | relativeTime }}
               } @else {
                 {{ details.resolutionDueAt | relativeTime }}
               }
@@ -177,10 +220,14 @@
 
         <div class="card">
           <h2 class="font-semibold mb-3">{{ 'tickets.history' | transloco }}</h2>
-          <ol class="relative border-s border-surface-200 dark:border-surface-700 ms-1.5 flex flex-col gap-3">
+          <ol
+            class="relative border-s border-surface-200 dark:border-surface-700 ms-1.5 flex flex-col gap-3"
+          >
             @for (e of details.history; track e.id) {
               <li class="ps-4 relative">
-                <span class="absolute -start-[5px] top-1.5 size-2.5 rounded-full bg-surface-300 dark:bg-surface-600"></span>
+                <span
+                  class="absolute -start-[5px] top-1.5 size-2.5 rounded-full bg-surface-300 dark:bg-surface-600"
+                ></span>
                 <div class="text-sm">{{ describe(e) }}</div>
                 <div class="text-xs text-surface-500">{{ e.occurredAt | relativeTime }}</div>
               </li>

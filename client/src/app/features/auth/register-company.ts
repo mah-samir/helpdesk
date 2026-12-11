@@ -3,13 +3,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Button } from 'primeng/button';
-import { InputText } from 'primeng/inputtext';
-import { Password } from 'primeng/password';
 import { ApiProblem } from '../../core/api/models';
 import { toProblem } from '../../core/api/problem';
 import { AuthService } from '../../core/auth/auth.service';
 import { FieldError } from '../../shared/field-error';
+import { BUTTONS, FORM_FIELD } from '../../shared/material';
 import { ProblemMessage } from '../../shared/problem-message';
 
 /** Turns "Nile Tech Ltd." into "nile-tech-ltd" for the portal address. */
@@ -24,7 +22,15 @@ export function slugify(value: string): string {
 
 @Component({
   selector: 'hd-register-company',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, Button, InputText, Password, FieldError, ProblemMessage],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslocoPipe,
+    FORM_FIELD,
+    BUTTONS,
+    FieldError,
+    ProblemMessage,
+  ],
   template: `
     <div class="card">
       <h1 class="text-2xl font-semibold mb-1">{{ 'auth.registerTitle' | transloco }}</h1>
@@ -32,38 +38,58 @@ export function slugify(value: string): string {
 
       <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
         <hd-problem-message [problem]="problem()" />
-        <label class="field">
-          <span>{{ 'fields.companyName' | transloco }}</span>
-          <input pInputText formControlName="companyName" />
-          <hd-field-error [problem]="problem()" field="companyName" />
-        </label>
-        <label class="field">
-          <span>{{ 'fields.slug' | transloco }}</span>
-          <input pInputText formControlName="slug" dir="ltr" />
-          <small class="text-surface-500" dir="ltr">/portal/{{ form.controls.slug.value || '…' }}</small>
-          <hd-field-error [problem]="problem()" field="slug" />
-        </label>
-        <label class="field">
-          <span>{{ 'fields.fullName' | transloco }}</span>
-          <input pInputText formControlName="fullName" autocomplete="name" />
-          <hd-field-error [problem]="problem()" field="fullName" />
-        </label>
-        <label class="field">
-          <span>{{ 'fields.email' | transloco }}</span>
-          <input pInputText type="email" formControlName="email" autocomplete="email" />
-          <hd-field-error [problem]="problem()" field="email" />
-        </label>
-        <label class="field">
-          <span>{{ 'fields.password' | transloco }}</span>
-          <p-password formControlName="password" [toggleMask]="true" [feedback]="false" styleClass="w-full" inputStyleClass="w-full" autocomplete="new-password" />
-          <small class="text-surface-500">{{ 'auth.passwordHint' | transloco }}</small>
-          <hd-field-error [problem]="problem()" field="password" />
-        </label>
-        <p-button type="submit" [label]="'auth.createCompany' | transloco" [loading]="busy()" [disabled]="form.invalid" styleClass="w-full" />
+        <mat-form-field>
+          <mat-label>{{ 'fields.companyName' | transloco }}</mat-label>
+          <input matInput formControlName="companyName" />
+        </mat-form-field>
+        <hd-field-error [problem]="problem()" field="companyName" />
+        <mat-form-field>
+          <mat-label>{{ 'fields.slug' | transloco }}</mat-label>
+          <input matInput formControlName="slug" dir="ltr" />
+          <mat-hint dir="ltr">/portal/{{ form.controls.slug.value || '…' }}</mat-hint>
+        </mat-form-field>
+        <hd-field-error [problem]="problem()" field="slug" />
+        <mat-form-field>
+          <mat-label>{{ 'fields.fullName' | transloco }}</mat-label>
+          <input matInput formControlName="fullName" autocomplete="name" />
+        </mat-form-field>
+        <hd-field-error [problem]="problem()" field="fullName" />
+        <mat-form-field>
+          <mat-label>{{ 'fields.email' | transloco }}</mat-label>
+          <input matInput formControlName="email" type="email" autocomplete="email" />
+        </mat-form-field>
+        <hd-field-error [problem]="problem()" field="email" />
+        <mat-form-field>
+          <mat-label>{{ 'fields.password' | transloco }}</mat-label>
+          <input
+            matInput
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="new-password"
+          />
+          <button
+            matIconButton
+            matSuffix
+            type="button"
+            (click)="showPassword.set(!showPassword())"
+            [attr.aria-label]="'common.showPassword' | transloco"
+          >
+            <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-hint>{{ 'auth.passwordHint' | transloco }}</mat-hint>
+        </mat-form-field>
+        <hd-field-error [problem]="problem()" field="password" />
+        <button matButton="filled" type="submit" class="w-full" [disabled]="busy() || form.invalid">
+          @if (busy()) {
+            <mat-progress-spinner mode="indeterminate" diameter="18" />
+          }
+          {{ 'auth.createCompany' | transloco }}
+        </button>
       </form>
 
       <p class="mt-6 text-sm text-surface-500">
-        {{ 'auth.haveAccount' | transloco }} <a routerLink="/login" class="link">{{ 'auth.signIn' | transloco }}</a>
+        {{ 'auth.haveAccount' | transloco }}
+        <a routerLink="/login" class="link">{{ 'auth.signIn' | transloco }}</a>
       </p>
     </div>
   `,
@@ -81,6 +107,7 @@ export class RegisterCompanyPage {
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
   protected readonly busy = signal(false);
+  protected readonly showPassword = signal(false);
   protected readonly problem = signal<ApiProblem | null>(null);
 
   constructor() {

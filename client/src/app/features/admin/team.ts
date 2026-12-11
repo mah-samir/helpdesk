@@ -3,65 +3,101 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { MessageService } from 'primeng/api';
-import { Button } from 'primeng/button';
-import { InputText } from 'primeng/inputtext';
-import { TableModule } from 'primeng/table';
-import { Tag } from 'primeng/tag';
 import { HelpdeskApi } from '../../core/api/helpdesk-api';
 import { ApiProblem } from '../../core/api/models';
 import { toProblem } from '../../core/api/problem';
+import { Notifier } from '../../core/ui/notifier';
 import { FieldError } from '../../shared/field-error';
+import { BUTTONS, FORM_FIELD } from '../../shared/material';
 
 /** Admins see the team and invite agents by email. */
 @Component({
   selector: 'hd-team',
-  imports: [FormsModule, DatePipe, TranslocoPipe, Button, InputText, TableModule, Tag, FieldError],
+  imports: [FormsModule, DatePipe, TranslocoPipe, FORM_FIELD, BUTTONS, FieldError],
   template: `
     <h1 class="text-2xl font-semibold mb-4">{{ 'nav.team' | transloco }}</h1>
 
-    <form class="card flex flex-wrap items-start gap-2 mb-5" (ngSubmit)="invite()">
-      <div class="flex flex-col gap-1 flex-1 min-w-60">
-        <input pInputText type="email" name="email" [(ngModel)]="email" [placeholder]="'team.inviteEmail' | transloco" required />
+    <form class="card flex flex-wrap items-start gap-3 mb-5" (ngSubmit)="invite()">
+      <div class="flex-1 min-w-60">
+        <mat-form-field>
+          <mat-label>{{ 'team.inviteEmail' | transloco }}</mat-label>
+          <input matInput type="email" name="email" [(ngModel)]="email" required />
+        </mat-form-field>
         <hd-field-error [problem]="problem()" field="email" />
       </div>
-      <p-button type="submit" icon="pi pi-envelope" [label]="'team.invite' | transloco" [loading]="busy()" [disabled]="!email" />
+      <button matButton="filled" type="submit" class="mt-1" [disabled]="busy() || !email">
+        @if (busy()) {
+          <mat-progress-spinner mode="indeterminate" diameter="18" />
+        } @else {
+          <mat-icon>mail</mat-icon>
+        }
+        {{ 'team.invite' | transloco }}
+      </button>
     </form>
 
     <div class="grid lg:grid-cols-2 gap-5">
       <section class="card !p-0 overflow-hidden">
         <h2 class="font-semibold p-4">{{ 'team.members' | transloco }}</h2>
-        <p-table [value]="team.value() ?? []" [loading]="team.isLoading()">
-          <ng-template #body let-m>
-            <tr>
-              <td>
+        <ul>
+          @for (m of team.value() ?? []; track m.id) {
+            <li
+              class="flex items-center gap-3 px-4 py-3 border-t border-surface-100 dark:border-surface-800"
+            >
+              <div class="flex-1 min-w-0">
                 <div class="font-medium">{{ m.fullName }}</div>
-                <div class="text-sm text-surface-500">{{ m.email }}</div>
-              </td>
-              <td class="text-end"><p-tag [value]="'roles.' + m.role | transloco" [severity]="m.role === 'Admin' ? 'contrast' : 'info'" /></td>
-            </tr>
-          </ng-template>
-        </p-table>
+                <div class="text-sm text-surface-500 truncate">{{ m.email }}</div>
+              </div>
+              <span
+                class="badge"
+                [class]="
+                  m.role === 'Admin'
+                    ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
+                    : 'bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-100'
+                "
+                >{{ 'roles.' + m.role | transloco }}</span
+              >
+            </li>
+          } @empty {
+            @if (team.isLoading()) {
+              <li class="px-4 pb-4"><div class="skeleton h-10"></div></li>
+            }
+          }
+        </ul>
       </section>
 
       <section class="card !p-0 overflow-hidden">
         <h2 class="font-semibold p-4">{{ 'team.invitations' | transloco }}</h2>
-        <p-table [value]="invitations.value() ?? []" [loading]="invitations.isLoading()">
-          <ng-template #body let-i>
-            <tr>
-              <td>
-                <div>{{ i.email }}</div>
-                <div class="text-sm text-surface-500">{{ 'team.sent' | transloco }} {{ i.createdAt | date: 'mediumDate' }}</div>
-              </td>
-              <td class="text-end">
-                <p-tag [value]="(i.accepted ? 'team.accepted' : 'team.pending') | transloco" [severity]="i.accepted ? 'success' : 'secondary'" />
-              </td>
-            </tr>
-          </ng-template>
-          <ng-template #emptymessage>
-            <tr><td class="text-surface-500">{{ 'team.noInvitations' | transloco }}</td></tr>
-          </ng-template>
-        </p-table>
+        <ul>
+          @for (i of invitations.value() ?? []; track i.id) {
+            <li
+              class="flex items-center gap-3 px-4 py-3 border-t border-surface-100 dark:border-surface-800"
+            >
+              <div class="flex-1 min-w-0">
+                <div class="truncate">{{ i.email }}</div>
+                <div class="text-sm text-surface-500">
+                  {{ 'team.sent' | transloco }} {{ i.createdAt | date: 'mediumDate' }}
+                </div>
+              </div>
+              <span
+                class="badge"
+                [class]="
+                  i.accepted
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100'
+                    : 'bg-surface-100 text-surface-600 dark:bg-surface-800 dark:text-surface-300'
+                "
+                >{{ (i.accepted ? 'team.accepted' : 'team.pending') | transloco }}</span
+              >
+            </li>
+          } @empty {
+            <li class="px-4 pb-4 text-surface-500">
+              @if (invitations.isLoading()) {
+                <div class="skeleton h-10"></div>
+              } @else {
+                {{ 'team.noInvitations' | transloco }}
+              }
+            </li>
+          }
+        </ul>
       </section>
     </div>
   `,
@@ -69,7 +105,7 @@ import { FieldError } from '../../shared/field-error';
 })
 export class TeamPage {
   private readonly api = inject(HelpdeskApi);
-  private readonly messages = inject(MessageService);
+  private readonly notifier = inject(Notifier);
   private readonly transloco = inject(TranslocoService);
 
   protected readonly team = rxResource({ stream: () => this.api.team() });
@@ -86,7 +122,10 @@ export class TeamPage {
         this.busy.set(false);
         this.email = '';
         this.invitations.reload();
-        this.messages.add({ severity: 'success', summary: this.transloco.translate('team.invited', { email: invitation.email }) });
+        this.notifier.show(
+          this.transloco.translate('team.invited', { email: invitation.email }),
+          'success',
+        );
       },
       error: (error: unknown) => {
         this.busy.set(false);

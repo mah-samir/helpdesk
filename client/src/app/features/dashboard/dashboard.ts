@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Skeleton } from 'primeng/skeleton';
 import { throttleTime } from 'rxjs';
 import { HelpdeskApi } from '../../core/api/helpdesk-api';
 import { TicketStatus } from '../../core/api/models';
@@ -21,7 +20,7 @@ const STATUS_COLORS: Record<TicketStatus, string> = {
 /** Numbers a support lead checks each morning. The API caches them for a minute. */
 @Component({
   selector: 'hd-dashboard',
-  imports: [RouterLink, TranslocoPipe, Skeleton, DecimalPipe, PercentPipe, RelativeTimePipe],
+  imports: [RouterLink, TranslocoPipe, DecimalPipe, PercentPipe, RelativeTimePipe],
   templateUrl: './dashboard.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -39,7 +38,10 @@ export class DashboardPage {
 
   constructor() {
     inject(RealtimeService)
-      .ticketChanged$.pipe(throttleTime(5000, undefined, { leading: false, trailing: true }), takeUntilDestroyed())
+      .ticketChanged$.pipe(
+        throttleTime(5000, undefined, { leading: false, trailing: true }),
+        takeUntilDestroyed(),
+      )
       .subscribe(() => this.data.reload());
   }
 

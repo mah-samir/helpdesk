@@ -1,18 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Button } from 'primeng/button';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { LanguageService } from '../core/i18n/language.service';
 
 @Component({
   selector: 'hd-language-toggle',
-  imports: [Button],
-  template: `<p-button
-    [label]="language.current() === 'en' ? 'العربية' : 'English'"
-    icon="pi pi-globe"
-    [text]="true"
-    severity="secondary"
-    size="small"
-    (onClick)="language.toggle()"
-  />`,
+  imports: [MatButton, MatIcon],
+  template: `<button matButton type="button" (click)="language.toggle()">
+    <mat-icon>translate</mat-icon>
+    {{ language.current() === 'en' ? 'العربية' : 'English' }}
+  </button>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LanguageToggle {

@@ -1,15 +1,39 @@
 @import 'tailwindcss';
-@plugin 'tailwindcss-primeui';
-@import 'primeicons/primeicons.css';
+@import 'material-symbols/outlined.css';
 
 /* Dark mode follows the .dark class on <html>, which the theme toggle sets. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-@layer base {
-  html {
-    font-family: 'Inter', 'Segoe UI', Tahoma, 'Noto Sans Arabic', system-ui, sans-serif;
-  }
+/*
+ * Neutral "surface" and brand "primary" scales for Tailwind utilities, so layout code can say
+ * bg-surface-50 or text-primary. Primary is cyan to match the Material theme.
+ */
+@theme {
+  --color-surface-0: #ffffff;
+  --color-surface-50: var(--color-slate-50);
+  --color-surface-100: var(--color-slate-100);
+  --color-surface-200: var(--color-slate-200);
+  --color-surface-300: var(--color-slate-300);
+  --color-surface-400: var(--color-slate-400);
+  --color-surface-500: var(--color-slate-500);
+  --color-surface-600: var(--color-slate-600);
+  --color-surface-700: var(--color-slate-700);
+  --color-surface-800: var(--color-slate-800);
+  --color-surface-900: var(--color-slate-900);
+  --color-surface-950: var(--color-slate-950);
 
+  --color-primary-50: var(--color-cyan-50);
+  --color-primary-100: var(--color-cyan-100);
+  --color-primary-300: var(--color-cyan-300);
+  --color-primary-700: var(--color-cyan-700);
+  --color-primary-900: var(--color-cyan-900);
+}
+
+@theme inline {
+  --color-primary: var(--mat-sys-primary);
+}
+
+@layer base {
   body {
     @apply bg-surface-50 text-surface-800 dark:bg-surface-950 dark:text-surface-100;
   }
@@ -20,15 +44,28 @@
     @apply rounded-xl border border-surface-200 bg-surface-0 p-5 dark:border-surface-800 dark:bg-surface-900;
   }
 
-  .field {
-    @apply flex flex-col gap-1.5;
-  }
-
-  .field > span:first-child {
-    @apply text-sm font-medium text-surface-600 dark:text-surface-300;
-  }
-
   .link {
     @apply text-primary hover:underline;
   }
+
+  .alert-error {
+    @apply rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200;
+  }
+
+  .alert-info {
+    @apply rounded-lg border border-surface-200 bg-surface-100 px-4 py-3 text-sm text-surface-700 dark:border-surface-700 dark:bg-surface-800 dark:text-surface-200;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-lg bg-surface-200 dark:bg-surface-800;
+  }
+}
+
+/* Mirror direction-sensitive icons (arrows, chevrons) in right-to-left layouts. */
+[dir='rtl'] .flip-rtl {
+  transform: scaleX(-1);
 }

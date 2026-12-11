@@ -1,0 +1,73 @@
+// Angular Material theme (Material 3). Kept apart from styles.css because Tailwind's
+// @import must not go through Sass.
+@use '@angular/material' as mat;
+
+// This file loads before styles.css, so it fixes the cascade-layer order to Tailwind's.
+// Without it, the components layer below would come first and lose to Tailwind's reset.
+@layer theme, base, components, utilities;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$cyan-palette,
+        tertiary: mat.$orange-palette,
+        theme-type: color-scheme,
+      ),
+      typography: (
+        plain-family: (ui-sans-serif, system-ui, sans-serif),
+        brand-family: (ui-sans-serif, system-ui, sans-serif),
+      ),
+      density: -1,
+    )
+  );
+}
+
+// The theme toggle adds .dark to <html>; Material's colours follow color-scheme.
+html.dark {
+  color-scheme: dark;
+}
+
+// Fields fill their column by default. Kept in a cascade layer so Tailwind width
+// utilities (w-36 and so on) can still override it.
+@layer components {
+  .mat-mdc-form-field {
+    width: 100%;
+  }
+}
+
+// Compact fields for filter bars.
+.dense-fields {
+  @include mat.theme((density: -4));
+}
+
+// An internal note is sent with an amber button, so it's never mistaken for a reply.
+.note-button {
+  @include mat.button-overrides(
+    (
+      filled-container-color: #f59e0b,
+      filled-label-text-color: #1c1917,
+    )
+  );
+}
+
+// Snack bar colours by kind (see Notifier).
+.notice-error {
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--mat-sys-error-container),
+      supporting-text-color: var(--mat-sys-on-error-container),
+    )
+  );
+}
+
+.notice-warning {
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--mat-sys-tertiary-container),
+      supporting-text-color: var(--mat-sys-on-tertiary-container),
+    )
+  );
+}

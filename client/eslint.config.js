@@ -36,14 +36,6 @@ module.exports = defineConfig([
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
-    rules: {
-      // Labels here wrap PrimeNG form controls, which the rule doesn't know by default.
-      '@angular-eslint/template/label-has-associated-control': [
-        'error',
-        {
-          controlComponents: ['p-password', 'p-select', 'p-autocomplete', 'p-inputnumber', 'p-toggleswitch', 'p-selectbutton'],
-        },
-      ],
-    },
+    rules: {},
   },
 ]);

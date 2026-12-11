@@ -80,7 +80,11 @@
   "common": {
     "back": "Back",
     "none": "None",
-    "save": "Save"
+    "save": "Save",
+    "open": "Open",
+    "showPassword": "Show password",
+    "remove": "Remove",
+    "all": "All"
   },
   "tickets": {
     "search": "Search subject or #number",
@@ -161,5 +165,12 @@
   },
   "errors": {
     "network": "Can't reach the server. Check your connection and try again."
+  },
+  "paginator": {
+    "range": "{{start}} – {{end}} of {{total}}",
+    "first": "First page",
+    "previous": "Previous page",
+    "next": "Next page",
+    "last": "Last page"
   }
 }

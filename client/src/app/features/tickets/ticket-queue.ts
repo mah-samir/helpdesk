@@ -1,14 +1,24 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { rxResource, takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Button } from 'primeng/button';
-import { IconField } from 'primeng/iconfield';
-import { InputIcon } from 'primeng/inputicon';
-import { InputText } from 'primeng/inputtext';
-import { Select } from 'primeng/select';
-import { TableLazyLoadEvent, TableModule } from 'primeng/table';
+import { MatButton } from '@angular/material/button';
+import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatOption, MatSelect } from '@angular/material/select';
+import { MatSort, MatSortHeader, Sort } from '@angular/material/sort';
+import { MatTableModule } from '@angular/material/table';
 import { debounceTime, distinctUntilChanged, throttleTime } from 'rxjs';
 import { HelpdeskApi } from '../../core/api/helpdesk-api';
 import {
@@ -33,12 +43,19 @@ type SortField = NonNullable<QueueFilter['sort']>;
     FormsModule,
     RouterLink,
     TranslocoPipe,
-    Button,
-    IconField,
-    InputIcon,
-    InputText,
-    Select,
-    TableModule,
+    MatButton,
+    MatFormField,
+    MatLabel,
+    MatPrefix,
+    MatIcon,
+    MatInput,
+    MatSelect,
+    MatOption,
+    MatTableModule,
+    MatSort,
+    MatSortHeader,
+    MatPaginator,
+    MatProgressBar,
     StatusTag,
     PriorityTag,
     SlaBadge,
@@ -56,6 +73,15 @@ export class TicketQueuePage {
   protected readonly slaStates = SLA_STATES;
   protected readonly assigneeOptions = ['me', 'unassigned'];
   protected readonly pageSize = 20;
+  protected readonly columns = [
+    'number',
+    'subject',
+    'priority',
+    'status',
+    'sla',
+    'assignee',
+    'updated',
+  ];
 
   protected readonly status = signal<TicketStatus | null>(null);
   protected readonly priority = signal<TicketPriority | null>(null);
@@ -67,13 +93,23 @@ export class TicketQueuePage {
   protected readonly descending = signal(true);
 
   /** Typing waits a moment before searching, so we don't call the API on every key press. */
-  private readonly search = toSignal(toObservable(this.searchText).pipe(debounceTime(300), distinctUntilChanged()), {
-    initialValue: '',
-  });
+  private readonly search = toSignal(
+    toObservable(this.searchText).pipe(debounceTime(300), distinctUntilChanged()),
+    {
+      initialValue: '',
+    },
+  );
 
   /** Back to the first page whenever a filter changes. */
   protected readonly page = linkedSignal({
-    source: () => [this.status(), this.priority(), this.sla(), this.assignee(), this.categoryId(), this.search()],
+    source: () => [
+      this.status(),
+      this.priority(),
+      this.sla(),
+      this.assignee(),
+      this.categoryId(),
+      this.search(),
+    ],
     computation: () => 1,
   });
 
@@ -90,25 +126,43 @@ export class TicketQueuePage {
     pageSize: this.pageSize,
   }));
 
-  protected readonly tickets = rxResource({ params: () => this.filter(), stream: ({ params }) => this.api.queue(params) });
+  protected readonly tickets = rxResource({
+    params: () => this.filter(),
+    stream: ({ params }) => this.api.queue(params),
+  });
   protected readonly categories = rxResource({ stream: () => this.api.categories() });
   protected readonly hasFilters = computed(
-    () => !!(this.status() || this.priority() || this.sla() || this.assignee() || this.categoryId() || this.search()),
+    () =>
+      !!(
+        this.status() ||
+        this.priority() ||
+        this.sla() ||
+        this.assignee() ||
+        this.categoryId() ||
+        this.search()
+      ),
   );
 
   constructor() {
     // Someone created or changed a ticket: reload, but at most every two seconds when it's busy.
     inject(RealtimeService)
-      .ticketChanged$.pipe(throttleTime(2000, undefined, { leading: true, trailing: true }), takeUntilDestroyed())
+      .ticketChanged$.pipe(
+        throttleTime(2000, undefined, { leading: true, trailing: true }),
+        takeUntilDestroyed(),
+      )
       .subscribe(() => this.tickets.reload());
   }
 
-  protected onLazyLoad(event: TableLazyLoadEvent) {
-    if (event.sortField) {
-      this.sort.set(event.sortField as SortField);
-      this.descending.set(event.sortOrder === -1);
-    }
-    this.page.set(Math.floor((event.first ?? 0) / this.pageSize) + 1);
+  /** Sorting happens on the server, so a new sort just changes the request (and goes back to page one). */
+  protected onSort(event: Sort) {
+    const fallback = !event.direction;
+    this.sort.set(fallback ? 'UpdatedAt' : (event.active as SortField));
+    this.descending.set(fallback || event.direction === 'desc');
+    this.page.set(1);
+  }
+
+  protected onPage(event: PageEvent) {
+    this.page.set(event.pageIndex + 1);
   }
 
   protected clearFilters() {

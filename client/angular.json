@@ -28,6 +28,7 @@
               }
             ],
             "styles": [
+              "src/material.scss",
               "src/styles.css"
             ]
           },

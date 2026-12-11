@@ -1,87 +1,104 @@
-<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+<div class="flex flex-wrap items-center gap-3 mb-4">
   <h1 class="text-2xl font-semibold">{{ 'nav.queue' | transloco }}</h1>
-  <p-button routerLink="/tickets/new" icon="pi pi-plus" [label]="'nav.newTicket' | transloco" />
+  <span class="flex-1"></span>
+  @if (hasFilters()) {
+    <button matButton type="button" (click)="clearFilters()">
+      {{ 'tickets.clearFilters' | transloco }}
+    </button>
+  }
+  <a matButton="filled" routerLink="/tickets/new"
+    ><mat-icon>add</mat-icon>{{ 'nav.newTicket' | transloco }}</a
+  >
 </div>
 
-<div class="card !p-3 mb-4 flex flex-wrap gap-2 items-center">
-  <p-iconfield class="w-full sm:w-64">
-    <p-inputicon styleClass="pi pi-search" />
+<div class="card dense-fields !p-3 mb-4 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+  <mat-form-field class="col-span-2 md:col-span-1">
+    <mat-label>{{ 'tickets.search' | transloco }}</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
     <input
-      pInputText
-      class="w-full"
-      [placeholder]="'tickets.search' | transloco"
-      [ngModel]="searchText()"
-      (ngModelChange)="searchText.set($event)"
+      matInput
+      type="search"
+      [value]="searchText()"
+      (input)="searchText.set($any($event.target).value)"
     />
-  </p-iconfield>
+  </mat-form-field>
 
-  <p-select [options]="statuses" [ngModel]="status()" (ngModelChange)="status.set($event)" [placeholder]="'fields.status' | transloco" [showClear]="true" styleClass="w-36">
-    <ng-template #selectedItem let-v>{{ 'status.' + v | transloco }}</ng-template>
-    <ng-template #item let-v>{{ 'status.' + v | transloco }}</ng-template>
-  </p-select>
+  <mat-form-field>
+    <mat-label>{{ 'fields.status' | transloco }}</mat-label>
+    <mat-select [value]="status()" (valueChange)="status.set($event)">
+      <mat-option [value]="null">{{ 'common.all' | transloco }}</mat-option>
+      @for (v of statuses; track v) {
+        <mat-option [value]="v">{{ 'status.' + v | transloco }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
 
-  <p-select [options]="priorities" [ngModel]="priority()" (ngModelChange)="priority.set($event)" [placeholder]="'fields.priority' | transloco" [showClear]="true" styleClass="w-36">
-    <ng-template #selectedItem let-v>{{ 'priority.' + v | transloco }}</ng-template>
-    <ng-template #item let-v>{{ 'priority.' + v | transloco }}</ng-template>
-  </p-select>
+  <mat-form-field>
+    <mat-label>{{ 'fields.priority' | transloco }}</mat-label>
+    <mat-select [value]="priority()" (valueChange)="priority.set($event)">
+      <mat-option [value]="null">{{ 'common.all' | transloco }}</mat-option>
+      @for (v of priorities; track v) {
+        <mat-option [value]="v">{{ 'priority.' + v | transloco }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
 
-  <p-select [options]="slaStates" [ngModel]="sla()" (ngModelChange)="sla.set($event)" [placeholder]="'fields.sla' | transloco" [showClear]="true" styleClass="w-36">
-    <ng-template #selectedItem let-v>{{ 'sla.' + v | transloco }}</ng-template>
-    <ng-template #item let-v>{{ 'sla.' + v | transloco }}</ng-template>
-  </p-select>
+  <mat-form-field>
+    <mat-label>{{ 'fields.sla' | transloco }}</mat-label>
+    <mat-select [value]="sla()" (valueChange)="sla.set($event)">
+      <mat-option [value]="null">{{ 'common.all' | transloco }}</mat-option>
+      @for (v of slaStates; track v) {
+        <mat-option [value]="v">{{ 'sla.' + v | transloco }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
 
-  <p-select [options]="assigneeOptions" [ngModel]="assignee()" (ngModelChange)="assignee.set($event)" [placeholder]="'fields.assignee' | transloco" [showClear]="true" styleClass="w-40">
-    <ng-template #selectedItem let-v>{{ 'tickets.assignee.' + v | transloco }}</ng-template>
-    <ng-template #item let-v>{{ 'tickets.assignee.' + v | transloco }}</ng-template>
-  </p-select>
+  <mat-form-field>
+    <mat-label>{{ 'fields.assignee' | transloco }}</mat-label>
+    <mat-select [value]="assignee()" (valueChange)="assignee.set($event)">
+      <mat-option [value]="null">{{ 'common.all' | transloco }}</mat-option>
+      @for (v of assigneeOptions; track v) {
+        <mat-option [value]="v">{{ 'tickets.assignee.' + v | transloco }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
 
-  <p-select
-    [options]="categories.value() ?? []"
-    optionLabel="name"
-    optionValue="id"
-    [ngModel]="categoryId()"
-    (ngModelChange)="categoryId.set($event)"
-    [placeholder]="'fields.category' | transloco"
-    [showClear]="true"
-    styleClass="w-40"
-  />
+  <mat-form-field>
+    <mat-label>{{ 'fields.category' | transloco }}</mat-label>
+    <mat-select [value]="categoryId()" (valueChange)="categoryId.set($event)">
+      <mat-option [value]="null">{{ 'common.all' | transloco }}</mat-option>
+      @for (c of categories.value() ?? []; track c.id) {
+        <mat-option [value]="c.id">{{ c.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
 
-  @if (hasFilters()) {
-    <p-button [label]="'tickets.clearFilters' | transloco" [text]="true" size="small" (onClick)="clearFilters()" />
-  }
 </div>
 
 <div class="card !p-0 overflow-hidden">
-  <p-table
-    [value]="tickets.value()?.items ?? []"
-    [lazy]="true"
-    [paginator]="true"
-    [rows]="pageSize"
-    [totalRecords]="tickets.value()?.totalCount ?? 0"
-    [first]="(page() - 1) * pageSize"
-    [loading]="tickets.isLoading()"
-    [sortField]="sort()"
-    [sortOrder]="descending() ? -1 : 1"
-    (onLazyLoad)="onLazyLoad($event)"
-    [rowHover]="true"
-    dataKey="id"
-    [tableStyle]="{ 'min-width': '60rem' }"
-  >
-    <ng-template #header>
-      <tr>
-        <th pSortableColumn="Number" class="w-20"># <p-sort-icon field="Number" /></th>
-        <th>{{ 'fields.subject' | transloco }}</th>
-        <th pSortableColumn="Priority" class="w-32">{{ 'fields.priority' | transloco }} <p-sort-icon field="Priority" /></th>
-        <th class="w-32">{{ 'fields.status' | transloco }}</th>
-        <th pSortableColumn="DueAt" class="w-44">{{ 'fields.sla' | transloco }} <p-sort-icon field="DueAt" /></th>
-        <th class="w-40">{{ 'fields.assignee' | transloco }}</th>
-        <th pSortableColumn="UpdatedAt" class="w-36">{{ 'tickets.updatedColumn' | transloco }} <p-sort-icon field="UpdatedAt" /></th>
-      </tr>
-    </ng-template>
-    <ng-template #body let-ticket>
-      <tr class="cursor-pointer" (click)="open(ticket.id)" (keydown.enter)="open(ticket.id)" tabindex="0">
-        <td class="text-surface-500">{{ ticket.number }}</td>
-        <td>
+  @if (tickets.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else {
+    <div class="h-1"></div>
+  }
+  <div class="overflow-x-auto">
+    <table
+      mat-table
+      class="min-w-[60rem]"
+      [dataSource]="tickets.value()?.items ?? []"
+      matSort
+      [matSortActive]="sort()"
+      [matSortDirection]="descending() ? 'desc' : 'asc'"
+      (matSortChange)="onSort($event)"
+    >
+      <ng-container matColumnDef="number">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="Number" class="w-20">#</th>
+        <td mat-cell *matCellDef="let ticket" class="text-surface-500">{{ ticket.number }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="subject">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fields.subject' | transloco }}</th>
+        <td mat-cell *matCellDef="let ticket" class="!py-2">
           <div class="font-medium">{{ ticket.subject }}</div>
           <div class="text-sm text-surface-500">
             {{ ticket.requesterName }}
@@ -90,23 +107,73 @@
             }
           </div>
         </td>
-        <td><hd-priority-tag [priority]="ticket.priority" /></td>
-        <td><hd-status-tag [status]="ticket.status" /></td>
-        <td><hd-sla-badge [state]="ticket.slaState" [dueAt]="ticket.dueAt" /></td>
-        <td>
+      </ng-container>
+
+      <ng-container matColumnDef="priority">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="Priority" class="w-32">
+          {{ 'fields.priority' | transloco }}
+        </th>
+        <td mat-cell *matCellDef="let ticket"><hd-priority-tag [priority]="ticket.priority" /></td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef class="w-32">{{ 'fields.status' | transloco }}</th>
+        <td mat-cell *matCellDef="let ticket"><hd-status-tag [status]="ticket.status" /></td>
+      </ng-container>
+
+      <ng-container matColumnDef="sla">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="DueAt" class="w-44">
+          {{ 'fields.sla' | transloco }}
+        </th>
+        <td mat-cell *matCellDef="let ticket">
+          <hd-sla-badge [state]="ticket.slaState" [dueAt]="ticket.dueAt" />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="assignee">
+        <th mat-header-cell *matHeaderCellDef class="w-40">{{ 'fields.assignee' | transloco }}</th>
+        <td mat-cell *matCellDef="let ticket">
           @if (ticket.assigneeName) {
             {{ ticket.assigneeName }}
           } @else {
             <span class="text-surface-400">{{ 'tickets.assignee.unassigned' | transloco }}</span>
           }
         </td>
-        <td class="text-sm text-surface-500">{{ ticket.updatedAt | relativeTime }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="updated">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="UpdatedAt" class="w-36">
+          {{ 'tickets.updatedColumn' | transloco }}
+        </th>
+        <td mat-cell *matCellDef="let ticket" class="text-sm text-surface-500">
+          {{ ticket.updatedAt | relativeTime }}
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr
+        mat-row
+        *matRowDef="let ticket; columns: columns"
+        class="cursor-pointer hover:bg-surface-50 dark:hover:bg-surface-800/50 focus-visible:outline-2 focus-visible:outline-primary"
+        tabindex="0"
+        (click)="open(ticket.id)"
+        (keydown.enter)="open(ticket.id)"
+      ></tr>
+      <tr class="mat-mdc-row" *matNoDataRow>
+        <td [attr.colspan]="columns.length" class="text-center text-surface-500 py-10">
+          @if (!tickets.isLoading()) {
+            {{ 'tickets.emptyQueue' | transloco }}
+          }
+        </td>
       </tr>
-    </ng-template>
-    <ng-template #emptymessage>
-      <tr>
-        <td colspan="7" class="text-center text-surface-500 !py-10">{{ 'tickets.emptyQueue' | transloco }}</td>
-      </tr>
-    </ng-template>
-  </p-table>
+    </table>
+  </div>
+  <mat-paginator
+    [length]="tickets.value()?.totalCount ?? 0"
+    [pageSize]="pageSize"
+    [pageIndex]="page() - 1"
+    [hidePageSize]="true"
+    [showFirstLastButtons]="true"
+    (page)="onPage($event)"
+  />
 </div>

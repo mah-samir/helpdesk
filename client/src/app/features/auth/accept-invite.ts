@@ -2,42 +2,63 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Button } from 'primeng/button';
-import { InputText } from 'primeng/inputtext';
-import { Message } from 'primeng/message';
-import { Password } from 'primeng/password';
 import { ApiProblem } from '../../core/api/models';
 import { toProblem } from '../../core/api/problem';
 import { AuthService } from '../../core/auth/auth.service';
 import { FieldError } from '../../shared/field-error';
+import { BUTTONS, FORM_FIELD } from '../../shared/material';
 import { ProblemMessage } from '../../shared/problem-message';
 
 /** Where an invited agent lands from the email link (/accept-invite?token=...). */
 @Component({
   selector: 'hd-accept-invite',
-  imports: [ReactiveFormsModule, TranslocoPipe, Button, InputText, Password, Message, FieldError, ProblemMessage],
+  imports: [ReactiveFormsModule, TranslocoPipe, FORM_FIELD, BUTTONS, FieldError, ProblemMessage],
   template: `
     <div class="card">
       <h1 class="text-2xl font-semibold mb-1">{{ 'auth.acceptTitle' | transloco }}</h1>
       <p class="text-surface-500 mb-6">{{ 'auth.acceptSubtitle' | transloco }}</p>
 
       @if (!token()) {
-        <p-message severity="error">{{ 'auth.inviteMissing' | transloco }}</p-message>
+        <div class="alert-error" role="alert">{{ 'auth.inviteMissing' | transloco }}</div>
       } @else {
         <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
           <hd-problem-message [problem]="problem()" />
-          <label class="field">
-            <span>{{ 'fields.fullName' | transloco }}</span>
-            <input pInputText formControlName="fullName" autocomplete="name" />
-            <hd-field-error [problem]="problem()" field="fullName" />
-          </label>
-          <label class="field">
-            <span>{{ 'fields.password' | transloco }}</span>
-            <p-password formControlName="password" [toggleMask]="true" [feedback]="false" styleClass="w-full" inputStyleClass="w-full" autocomplete="new-password" />
-            <small class="text-surface-500">{{ 'auth.passwordHint' | transloco }}</small>
-            <hd-field-error [problem]="problem()" field="password" />
-          </label>
-          <p-button type="submit" [label]="'auth.joinTeam' | transloco" [loading]="busy()" [disabled]="form.invalid" styleClass="w-full" />
+          <mat-form-field>
+            <mat-label>{{ 'fields.fullName' | transloco }}</mat-label>
+            <input matInput formControlName="fullName" autocomplete="name" />
+          </mat-form-field>
+          <hd-field-error [problem]="problem()" field="fullName" />
+          <mat-form-field>
+            <mat-label>{{ 'fields.password' | transloco }}</mat-label>
+            <input
+              matInput
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="new-password"
+            />
+            <button
+              matIconButton
+              matSuffix
+              type="button"
+              (click)="showPassword.set(!showPassword())"
+              [attr.aria-label]="'common.showPassword' | transloco"
+            >
+              <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-hint>{{ 'auth.passwordHint' | transloco }}</mat-hint>
+          </mat-form-field>
+          <hd-field-error [problem]="problem()" field="password" />
+          <button
+            matButton="filled"
+            type="submit"
+            class="w-full"
+            [disabled]="busy() || form.invalid"
+          >
+            @if (busy()) {
+              <mat-progress-spinner mode="indeterminate" diameter="18" />
+            }
+            {{ 'auth.joinTeam' | transloco }}
+          </button>
         </form>
       }
     </div>
@@ -56,6 +77,7 @@ export class AcceptInvitePage {
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
   protected readonly busy = signal(false);
+  protected readonly showPassword = signal(false);
   protected readonly problem = signal<ApiProblem | null>(null);
 
   protected submit() {

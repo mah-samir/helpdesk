@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Button } from 'primeng/button';
-import { Paginator, PaginatorState } from 'primeng/paginator';
-import { Skeleton } from 'primeng/skeleton';
 import { HelpdeskApi } from '../../core/api/helpdesk-api';
 import { RealtimeService } from '../../core/realtime/realtime.service';
 import { RelativeTimePipe } from '../../shared/relative-time.pipe';
@@ -13,21 +13,33 @@ import { StatusTag } from '../../shared/ticket-badges';
 /** A customer's own tickets, newest activity first. */
 @Component({
   selector: 'hd-my-tickets',
-  imports: [RouterLink, TranslocoPipe, Button, Paginator, Skeleton, StatusTag, RelativeTimePipe],
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    MatButton,
+    MatIcon,
+    MatPaginator,
+    StatusTag,
+    RelativeTimePipe,
+  ],
   template: `
     <div class="flex items-center justify-between mb-4">
       <h1 class="text-2xl font-semibold">{{ 'nav.myTickets' | transloco }}</h1>
-      <p-button routerLink="/tickets/new" icon="pi pi-plus" [label]="'nav.newTicket' | transloco" />
+      <a matButton="filled" routerLink="/tickets/new"
+        ><mat-icon>add</mat-icon>{{ 'nav.newTicket' | transloco }}</a
+      >
     </div>
 
     <div class="card !p-0 overflow-hidden">
       @if (tickets.isLoading() && !tickets.hasValue()) {
         @for (i of [1, 2, 3]; track i) {
-          <div class="p-4 border-b border-surface-100 dark:border-surface-800"><p-skeleton height="2.5rem" /></div>
+          <div class="p-4 border-b border-surface-100 dark:border-surface-800">
+            <div class="skeleton h-10"></div>
+          </div>
         }
       } @else if (tickets.value()?.items?.length === 0) {
         <div class="p-10 text-center text-surface-500">
-          <i class="pi pi-inbox text-4xl mb-3 block"></i>
+          <mat-icon class="!size-10 !text-4xl mb-3" aria-hidden="true">inbox</mat-icon>
           {{ 'tickets.noneYet' | transloco }}
         </div>
       } @else {
@@ -39,7 +51,9 @@ import { StatusTag } from '../../shared/ticket-badges';
             <span class="text-surface-400 w-12 shrink-0">#{{ ticket.number }}</span>
             <span class="flex-1 min-w-0">
               <span class="block font-medium truncate">{{ ticket.subject }}</span>
-              <span class="block text-sm text-surface-500">{{ 'tickets.updated' | transloco }} {{ ticket.updatedAt | relativeTime }}</span>
+              <span class="block text-sm text-surface-500"
+                >{{ 'tickets.updated' | transloco }} {{ ticket.updatedAt | relativeTime }}</span
+              >
             </span>
             <hd-status-tag [status]="ticket.status" />
           </a>
@@ -48,7 +62,14 @@ import { StatusTag } from '../../shared/ticket-badges';
     </div>
 
     @if ((tickets.value()?.totalCount ?? 0) > pageSize) {
-      <p-paginator [rows]="pageSize" [totalRecords]="tickets.value()!.totalCount" [first]="(page() - 1) * pageSize" (onPageChange)="onPage($event)" />
+      <mat-paginator
+        class="mt-4 rounded-xl"
+        [length]="tickets.value()!.totalCount"
+        [pageSize]="pageSize"
+        [pageIndex]="page() - 1"
+        [hidePageSize]="true"
+        (page)="onPage($event)"
+      />
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,7 +90,7 @@ export class MyTicketsPage {
       .subscribe(() => this.tickets.reload());
   }
 
-  protected onPage(event: PaginatorState) {
-    this.page.set((event.page ?? 0) + 1);
+  protected onPage(event: PageEvent) {
+    this.page.set(event.pageIndex + 1);
   }
 }

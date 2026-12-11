@@ -2,17 +2,15 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Button } from 'primeng/button';
-import { InputText } from 'primeng/inputtext';
-import { Password } from 'primeng/password';
 import { ApiProblem } from '../../core/api/models';
 import { toProblem } from '../../core/api/problem';
 import { AuthService } from '../../core/auth/auth.service';
+import { BUTTONS, FORM_FIELD } from '../../shared/material';
 import { ProblemMessage } from '../../shared/problem-message';
 
 @Component({
   selector: 'hd-login',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, Button, InputText, Password, ProblemMessage],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, FORM_FIELD, BUTTONS, ProblemMessage],
   template: `
     <div class="card">
       <h1 class="text-2xl font-semibold mb-1">{{ 'auth.signInTitle' | transloco }}</h1>
@@ -20,19 +18,39 @@ import { ProblemMessage } from '../../shared/problem-message';
 
       <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
         <hd-problem-message [problem]="problem()" />
-        <label class="field">
-          <span>{{ 'fields.email' | transloco }}</span>
-          <input pInputText type="email" formControlName="email" autocomplete="email" />
-        </label>
-        <label class="field">
-          <span>{{ 'fields.password' | transloco }}</span>
-          <p-password formControlName="password" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" autocomplete="current-password" />
-        </label>
-        <p-button type="submit" [label]="'auth.signIn' | transloco" [loading]="busy()" [disabled]="form.invalid" styleClass="w-full" />
+        <mat-form-field>
+          <mat-label>{{ 'fields.email' | transloco }}</mat-label>
+          <input matInput formControlName="email" type="email" autocomplete="email" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'fields.password' | transloco }}</mat-label>
+          <input
+            matInput
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+          <button
+            matIconButton
+            matSuffix
+            type="button"
+            (click)="showPassword.set(!showPassword())"
+            [attr.aria-label]="'common.showPassword' | transloco"
+          >
+            <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </mat-form-field>
+        <button matButton="filled" type="submit" class="w-full" [disabled]="busy() || form.invalid">
+          @if (busy()) {
+            <mat-progress-spinner mode="indeterminate" diameter="18" />
+          }
+          {{ 'auth.signIn' | transloco }}
+        </button>
       </form>
 
       <p class="mt-6 text-sm text-surface-500">
-        {{ 'auth.noCompany' | transloco }} <a routerLink="/register" class="link">{{ 'auth.createCompany' | transloco }}</a>
+        {{ 'auth.noCompany' | transloco }}
+        <a routerLink="/register" class="link">{{ 'auth.createCompany' | transloco }}</a>
       </p>
     </div>
   `,
@@ -47,6 +65,7 @@ export class LoginPage {
     password: ['', Validators.required],
   });
   protected readonly busy = signal(false);
+  protected readonly showPassword = signal(false);
   protected readonly problem = signal<ApiProblem | null>(null);
 
   protected submit() {
