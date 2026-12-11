@@ -111,6 +111,22 @@ public sealed class AuthTests(HelpdeskApiFactory factory)
         problem.Errors["email"].ShouldAllBe(message => message.Any(c => c >= '؀' && c <= 'ۿ'));
     }
 
+    [Fact]
+    public async Task Errors_from_handlers_are_in_arabic_too()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/login")
+        {
+            Content = JsonContent.Create(new { email = "nobody@example.test", password = "Wrong1234" }),
+        };
+        request.Headers.AcceptLanguage.ParseAdd("ar");
+
+        var response = await ApiClient.Anonymous(factory).Http.SendAsync(request);
+
+        var problem = await response.ShouldFailWithAsync(HttpStatusCode.Unauthorized);
+        problem.Code.ShouldBe("auth.invalid_credentials");
+        problem.Title.ShouldContain("كلمة المرور");
+    }
+
     internal string InvitationToken(string email)
     {
         var mail = factory.Emails.Sent.Last(m => m.To == email);

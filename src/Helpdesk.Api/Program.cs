@@ -94,13 +94,20 @@ var app = builder.Build();
 if (app.Configuration.GetValue("Database:MigrateOnStartup", defaultValue: true))
 {
     await app.Services.InitializeDatabaseAsync();
+
+    if (app.Configuration.GetValue<bool>("Database:SeedDemoData"))
+    {
+        await app.Services.SeedDemoDataAsync();
+    }
 }
 
 // Request logging goes first so it records the status code the exception handler chose.
+// Localization comes before the exception handler: a culture set further in doesn't flow back out,
+// so error messages would otherwise always be in English.
 app.UseSerilogRequestLogging();
+app.UseRequestLocalization();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
-app.UseRequestLocalization();
 
 if (app.Environment.IsDevelopment())
 {
