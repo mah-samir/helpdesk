@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Helpdesk.Api/Helpdesk.Api.csproj" />
+    <Project Path="src/Helpdesk.Application/Helpdesk.Application.csproj" />
+    <Project Path="src/Helpdesk.Domain/Helpdesk.Domain.csproj" />
+    <Project Path="src/Helpdesk.Infrastructure/Helpdesk.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Helpdesk.Api.IntegrationTests/Helpdesk.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Helpdesk.Application.Tests/Helpdesk.Application.Tests.csproj" />
+    <Project Path="tests/Helpdesk.Domain.Tests/Helpdesk.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
