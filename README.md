@@ -61,7 +61,7 @@ tests/
   Helpdesk.Domain.Tests/          Status flow and SLA rules with fixed clocks.
   Helpdesk.Application.Tests/     Validators and the validation pipeline.
   Helpdesk.Api.IntegrationTests/  Real SQL Server in Docker (Testcontainers): auth, tenant isolation, ticket flow, SLA job.
-client/                     Angular 22: standalone components, signals, zoneless, PrimeNG, Tailwind, Transloco.
+client/                     Angular 22: standalone components, signals, zoneless, Angular Material, Tailwind, Transloco.
 ```
 
 More detail:
@@ -76,7 +76,7 @@ More detail:
 - Role policies plus a resource check that a ticket belongs to the caller's company and, for
   customers, to them.
 - Tenant filter on every query, and a save-time guard against writing another company's rows.
-- Rate limiting on sign-in and sign-up; account lockout after repeated failures.
+- Rate limiting on sign-in and sign-up (and a looser one on token refresh); account lockout after repeated failures.
 
 ## Running without Docker
 

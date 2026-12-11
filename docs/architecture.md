@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-  browser["Browser<br/>Angular 22 + PrimeNG"]
+  browser["Browser<br/>Angular 22 + Material"]
   subgraph docker["docker compose"]
     web["web<br/>nginx: static files,<br/>proxies /api and /hubs"]
     api["api<br/>ASP.NET Core 10<br/>REST + SignalR + Quartz"]

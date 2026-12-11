@@ -31,5 +31,15 @@ and a pipeline behaviour clears the company's cache entry after they succeed.
 **Localized errors.** Error codes and validation messages come from resx files in English and Arabic,
 picked by `Accept-Language`. Every error is a ProblemDetails with a stable `code` the client can use.
 
+**Angular Material instead of PrimeNG.** PrimeNG 22 moved to a commercial license and shows a
+license banner without a key. Material is free, maintained by the Angular team, and its M3 theme is
+set in one Sass call (`src/material.scss`). Tailwind handles layout and small things like badges; it
+loads after Material in the same cascade-layer order, so its utilities can still override sizes.
+
+**Two rate limits on auth.** Endpoints that take a password allow 10 requests a minute per IP. Token
+refresh has its own looser limit, because the client refreshes on every page load: with one shared
+limit, a user reloading a few pages quickly was signed out. Behind nginx the API reads the client IP
+from `X-Forwarded-For`, otherwise every user would share nginx's limit.
+
 **Angular: signals first.** Zoneless change detection, `rxResource` for data loading, `linkedSignal`
 for state that resets when inputs change, RxJS only where streams fit (SignalR events, debounced search).
