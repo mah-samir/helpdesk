@@ -38,6 +38,9 @@ services:
       App__ClientUrl: http://localhost:8080
       # The browser talks to nginx over plain http on localhost.
       Auth__SecureCookies: "false"
+      # Read the client's IP from nginx's X-Forwarded-For, so rate limits apply per user and not to
+      # nginx as a whole. Only safe because the API sits behind nginx; drop it if the API is public.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
     depends_on:
       sqlserver:
         condition: service_healthy

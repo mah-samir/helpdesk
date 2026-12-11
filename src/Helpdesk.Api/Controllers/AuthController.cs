@@ -36,6 +36,7 @@ public sealed class AuthController(ISender sender, IConfiguration configuration)
 
     /// <summary>Swaps the refresh cookie for a new access token and a new refresh cookie.</summary>
     [HttpPost("refresh")]
+    [EnableRateLimiting(RateLimits.Session)]
     public async Task<ActionResult<SessionResponse>> Refresh(CancellationToken ct)
     {
         var token = RefreshTokenCookie.Read(Request);
@@ -48,6 +49,7 @@ public sealed class AuthController(ISender sender, IConfiguration configuration)
     }
 
     [HttpPost("logout")]
+    [EnableRateLimiting(RateLimits.Session)]
     public async Task<IActionResult> Logout(CancellationToken ct)
     {
         await Sender.Send(new LogoutCommand(RefreshTokenCookie.Read(Request)), ct);
