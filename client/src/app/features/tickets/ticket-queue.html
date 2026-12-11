@@ -1,0 +1,112 @@
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+  <h1 class="text-2xl font-semibold">{{ 'nav.queue' | transloco }}</h1>
+  <p-button routerLink="/tickets/new" icon="pi pi-plus" [label]="'nav.newTicket' | transloco" />
+</div>
+
+<div class="card !p-3 mb-4 flex flex-wrap gap-2 items-center">
+  <p-iconfield class="w-full sm:w-64">
+    <p-inputicon styleClass="pi pi-search" />
+    <input
+      pInputText
+      class="w-full"
+      [placeholder]="'tickets.search' | transloco"
+      [ngModel]="searchText()"
+      (ngModelChange)="searchText.set($event)"
+    />
+  </p-iconfield>
+
+  <p-select [options]="statuses" [ngModel]="status()" (ngModelChange)="status.set($event)" [placeholder]="'fields.status' | transloco" [showClear]="true" styleClass="w-36">
+    <ng-template #selectedItem let-v>{{ 'status.' + v | transloco }}</ng-template>
+    <ng-template #item let-v>{{ 'status.' + v | transloco }}</ng-template>
+  </p-select>
+
+  <p-select [options]="priorities" [ngModel]="priority()" (ngModelChange)="priority.set($event)" [placeholder]="'fields.priority' | transloco" [showClear]="true" styleClass="w-36">
+    <ng-template #selectedItem let-v>{{ 'priority.' + v | transloco }}</ng-template>
+    <ng-template #item let-v>{{ 'priority.' + v | transloco }}</ng-template>
+  </p-select>
+
+  <p-select [options]="slaStates" [ngModel]="sla()" (ngModelChange)="sla.set($event)" [placeholder]="'fields.sla' | transloco" [showClear]="true" styleClass="w-36">
+    <ng-template #selectedItem let-v>{{ 'sla.' + v | transloco }}</ng-template>
+    <ng-template #item let-v>{{ 'sla.' + v | transloco }}</ng-template>
+  </p-select>
+
+  <p-select [options]="assigneeOptions" [ngModel]="assignee()" (ngModelChange)="assignee.set($event)" [placeholder]="'fields.assignee' | transloco" [showClear]="true" styleClass="w-40">
+    <ng-template #selectedItem let-v>{{ 'tickets.assignee.' + v | transloco }}</ng-template>
+    <ng-template #item let-v>{{ 'tickets.assignee.' + v | transloco }}</ng-template>
+  </p-select>
+
+  <p-select
+    [options]="categories.value() ?? []"
+    optionLabel="name"
+    optionValue="id"
+    [ngModel]="categoryId()"
+    (ngModelChange)="categoryId.set($event)"
+    [placeholder]="'fields.category' | transloco"
+    [showClear]="true"
+    styleClass="w-40"
+  />
+
+  @if (hasFilters()) {
+    <p-button [label]="'tickets.clearFilters' | transloco" [text]="true" size="small" (onClick)="clearFilters()" />
+  }
+</div>
+
+<div class="card !p-0 overflow-hidden">
+  <p-table
+    [value]="tickets.value()?.items ?? []"
+    [lazy]="true"
+    [paginator]="true"
+    [rows]="pageSize"
+    [totalRecords]="tickets.value()?.totalCount ?? 0"
+    [first]="(page() - 1) * pageSize"
+    [loading]="tickets.isLoading()"
+    [sortField]="sort()"
+    [sortOrder]="descending() ? -1 : 1"
+    (onLazyLoad)="onLazyLoad($event)"
+    [rowHover]="true"
+    dataKey="id"
+    [tableStyle]="{ 'min-width': '60rem' }"
+  >
+    <ng-template #header>
+      <tr>
+        <th pSortableColumn="Number" class="w-20"># <p-sort-icon field="Number" /></th>
+        <th>{{ 'fields.subject' | transloco }}</th>
+        <th pSortableColumn="Priority" class="w-32">{{ 'fields.priority' | transloco }} <p-sort-icon field="Priority" /></th>
+        <th class="w-32">{{ 'fields.status' | transloco }}</th>
+        <th pSortableColumn="DueAt" class="w-44">{{ 'fields.sla' | transloco }} <p-sort-icon field="DueAt" /></th>
+        <th class="w-40">{{ 'fields.assignee' | transloco }}</th>
+        <th pSortableColumn="UpdatedAt" class="w-36">{{ 'tickets.updatedColumn' | transloco }} <p-sort-icon field="UpdatedAt" /></th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-ticket>
+      <tr class="cursor-pointer" (click)="open(ticket.id)" (keydown.enter)="open(ticket.id)" tabindex="0">
+        <td class="text-surface-500">{{ ticket.number }}</td>
+        <td>
+          <div class="font-medium">{{ ticket.subject }}</div>
+          <div class="text-sm text-surface-500">
+            {{ ticket.requesterName }}
+            @if (ticket.categoryName) {
+              · {{ ticket.categoryName }}
+            }
+          </div>
+        </td>
+        <td><hd-priority-tag [priority]="ticket.priority" /></td>
+        <td><hd-status-tag [status]="ticket.status" /></td>
+        <td><hd-sla-badge [state]="ticket.slaState" [dueAt]="ticket.dueAt" /></td>
+        <td>
+          @if (ticket.assigneeName) {
+            {{ ticket.assigneeName }}
+          } @else {
+            <span class="text-surface-400">{{ 'tickets.assignee.unassigned' | transloco }}</span>
+          }
+        </td>
+        <td class="text-sm text-surface-500">{{ ticket.updatedAt | relativeTime }}</td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="7" class="text-center text-surface-500 !py-10">{{ 'tickets.emptyQueue' | transloco }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

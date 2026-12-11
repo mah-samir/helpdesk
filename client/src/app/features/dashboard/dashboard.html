@@ -1,0 +1,84 @@
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-2xl font-semibold">{{ 'nav.dashboard' | transloco }}</h1>
+  @if (data.value(); as d) {
+    <span class="text-sm text-surface-500">{{ 'dashboard.updated' | transloco }} {{ d.generatedAt | relativeTime }}</span>
+  }
+</div>
+
+@if (!data.hasValue()) {
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <p-skeleton height="6rem" />
+    }
+  </div>
+} @else {
+  @let d = data.value()!;
+
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    <a routerLink="/tickets" class="card hover:shadow-md transition-shadow">
+      <div class="text-sm text-surface-500">{{ 'dashboard.open' | transloco }}</div>
+      <div class="text-3xl font-semibold mt-1">{{ d.openTickets }}</div>
+    </a>
+    <div class="card">
+      <div class="text-sm text-surface-500">{{ 'dashboard.atRisk' | transloco }}</div>
+      <div class="text-3xl font-semibold mt-1 text-amber-600 dark:text-amber-400">{{ d.atRisk }}</div>
+    </div>
+    <div class="card">
+      <div class="text-sm text-surface-500">{{ 'dashboard.breached' | transloco }}</div>
+      <div class="text-3xl font-semibold mt-1 text-red-600 dark:text-red-400">{{ d.breached }}</div>
+    </div>
+    <div class="card">
+      <div class="text-sm text-surface-500">{{ 'dashboard.firstResponse' | transloco }}</div>
+      <div class="text-3xl font-semibold mt-1">
+        @if (d.averageFirstResponseMinutes !== null) {
+          {{ d.averageFirstResponseMinutes | number: '1.0-0' }} <span class="text-base font-normal text-surface-500">{{ 'dashboard.minutes' | transloco }}</span>
+        } @else {
+          —
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-5">
+    <section class="card">
+      <h2 class="font-semibold mb-4">{{ 'dashboard.byStatus' | transloco }}</h2>
+      <div class="flex h-3 rounded-full overflow-hidden bg-surface-100 dark:bg-surface-800 mb-4">
+        @for (s of d.byStatus; track s.status) {
+          <div [class]="colors[s.status]" [style.width]="share(s.count, totalTickets())"></div>
+        }
+      </div>
+      <ul class="grid grid-cols-2 gap-2 text-sm">
+        @for (s of d.byStatus; track s.status) {
+          <li class="flex items-center gap-2">
+            <span class="size-2.5 rounded-full" [class]="colors[s.status]"></span>
+            {{ 'status.' + s.status | transloco }}
+            <span class="ms-auto font-medium">{{ s.count }}</span>
+          </li>
+        }
+      </ul>
+      <p class="text-sm text-surface-500 mt-4">
+        {{ 'dashboard.breachRate' | transloco: { rate: (d.breachRate | percent: '1.0-1') } }}
+      </p>
+    </section>
+
+    <section class="card">
+      <h2 class="font-semibold mb-4">{{ 'dashboard.perAgent' | transloco }}</h2>
+      @if (d.ticketsPerAgent.length === 0) {
+        <p class="text-surface-500 text-sm">{{ 'dashboard.noAgents' | transloco }}</p>
+      }
+      <ul class="flex flex-col gap-3">
+        @for (a of d.ticketsPerAgent; track a.agentId) {
+          <li>
+            <div class="flex justify-between text-sm mb-1">
+              <span>{{ a.name }}</span>
+              <span class="font-medium">{{ a.openTickets }}</span>
+            </div>
+            <div class="h-2 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden">
+              <div class="h-full bg-primary rounded-full" [style.width]="share(a.openTickets, busiestAgent())"></div>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+}
