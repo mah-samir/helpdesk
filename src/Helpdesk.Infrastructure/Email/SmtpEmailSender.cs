@@ -17,6 +17,11 @@ public sealed class EmailOptions
     public int Port { get; init; } = 1025;
 
     public string From { get; init; } = "Helpdesk <no-reply@helpdesk.local>";
+
+    /// <summary>
+    /// Off on the public demo, whose host blocks outgoing SMTP: messages are then only logged.
+    /// </summary>
+    public bool Enabled { get; init; } = true;
 }
 
 /// <summary>
@@ -28,6 +33,12 @@ internal sealed class SmtpEmailSender(IOptions<EmailOptions> options, ILogger<Sm
     public async Task SendAsync(string to, string subject, string htmlBody, CancellationToken cancellationToken)
     {
         var settings = options.Value;
+        if (!settings.Enabled)
+        {
+            logger.LogInformation("Email is turned off; not sending '{Subject}' to {Recipient}", subject, to);
+            return;
+        }
+
         var message = new MimeMessage();
         message.From.Add(MailboxAddress.Parse(settings.From));
         message.To.Add(MailboxAddress.Parse(to));

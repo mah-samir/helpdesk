@@ -49,3 +49,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose build
+      # The single-container image the live demo runs (root Dockerfile, deployed by render.yaml).
+      - run: docker build -t helpdesk-demo .

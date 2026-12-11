@@ -17,6 +17,14 @@ using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// On Render the public address is known only once the service exists, and Render passes it in
+// RENDER_EXTERNAL_URL. Use it for links in emails unless App__ClientUrl was set on purpose.
+if (Environment.GetEnvironmentVariable("RENDER_EXTERNAL_URL") is { Length: > 0 } renderUrl
+    && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("App__ClientUrl")))
+{
+    builder.Configuration["App:ClientUrl"] = renderUrl;
+}
+
 builder.Host.UseSerilog((context, logger) => logger
     .ReadFrom.Configuration(context.Configuration)
     .Enrich.FromLogContext()
@@ -115,6 +123,14 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference(options => options.WithTitle("Helpdesk API"));
 }
 
+// The single-container image (root Dockerfile, used for the live demo) puts the built Angular app in
+// wwwroot, and the API serves it, so the browser sees one origin as it does behind nginx locally.
+var serveClient = app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists;
+if (serveClient)
+{
+    app.UseStaticFiles(ClientFiles.Options);
+}
+
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -124,6 +140,13 @@ app.MapControllers();
 app.MapHub<HelpdeskHub>("/hubs/helpdesk");
 app.MapHealthChecks("/health/live", new() { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new() { Predicate = check => check.Tags.Contains("ready") });
+
+if (serveClient)
+{
+    // Unknown API paths stay 404s; every other path that isn't a file is an Angular route.
+    app.MapFallback("/api/{**path}", () => Results.NotFound());
+    app.MapFallbackToFile("{*path:nonfile}", "index.html", ClientFiles.Options);
+}
 
 app.Run();
 

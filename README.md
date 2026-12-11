@@ -8,7 +8,20 @@ Built with **ASP.NET Core 10**, **EF Core and SQL Server**, **SignalR**, **Quart
 
 ![Ticket queue](docs/screenshots/queue.png)
 
-## Try it
+## Live demo
+
+**Link coming soon.** Every password is `Demo1234`.
+
+| Role | Email | Where to sign in |
+|---|---|---|
+| Admin | admin@demo.test | `/login` |
+| Agent | omar@demo.test | `/login` |
+| Customer | customer@demo.test | `/portal/nile-coffee` |
+
+It runs on free hosting, so the first visit after a quiet spell can take about a minute to wake up.
+Everyone shares the same demo company. How it's hosted: [docs/deploy.md](docs/deploy.md).
+
+## Run it locally
 
 ```bash
 docker compose up --build
